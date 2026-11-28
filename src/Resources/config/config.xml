@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/v6.6.10.20/src/Core/System/SystemConfig/Schema/config.xsd">
+    <card>
+        <title>ipwho.is – API</title>
+        <title lang="de-DE">ipwho.is – API</title>
+        <input-field type="bool">
+            <name>enabled</name>
+            <label>Enable IP geolocation</label>
+            <label lang="de-DE">IP-Geolocation aktivieren</label>
+            <helpText>Disable API lookups and treat visitors as outside the radius.</helpText>
+            <helpText lang="de-DE">Deaktiviert API-Abfragen. Alle Besucher gelten dann als außerhalb des Radius.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
+        <input-field type="single-select">
+            <name>apiMode</name>
+            <label>API access</label>
+            <label lang="de-DE">API-Zugang</label>
+            <helpText>Select either the free service or the paid Pro endpoint. No automatic fallback between providers.</helpText>
+            <helpText lang="de-DE">Entweder den kostenlosen oder den kostenpflichtigen Pro-Endpunkt verwenden. Kein automatischer Wechsel bei Fehlern.</helpText>
+            <options>
+                <option>
+                    <id>free</id>
+                    <name>Free API (ipwho.is)</name>
+                    <name lang="de-DE">Kostenlose API (ipwho.is)</name>
+                </option>
+                <option>
+                    <id>pro</id>
+                    <name>Paid Pro API (ipwhois.pro)</name>
+                    <name lang="de-DE">Kostenpflichtige Pro API (ipwhois.pro)</name>
+                </option>
+            </options>
+            <defaultValue>free</defaultValue>
+        </input-field>
+        <input-field type="password">
+            <name>proApiKey</name>
+            <label>Pro API key</label>
+            <label lang="de-DE">Pro API-Schlüssel</label>
+            <helpText>Required only in Pro mode. Sent exclusively server-side to the fixed ipwhois.pro endpoint via its documented key parameter. Never exposed in the browser console.</helpText>
+            <helpText lang="de-DE">Nur im Pro-Modus erforderlich. Wird ausschließlich serverseitig mit dem dokumentierten Parameter an ipwhois.pro gesendet. Erscheint nicht in der Browser-Konsole.</helpText>
+        </input-field>
+        <input-field type="bool">
+            <name>debugMode</name>
+            <label>Debug mode (browser console)</label>
+            <label lang="de-DE">Debug-Modus (Browser-Konsole)</label>
+            <helpText>Expose the API response and calculated distance in the storefront JavaScript console. Warning: all visitors can see their IP geolocation response. Use only temporarily for testing.</helpText>
+            <helpText lang="de-DE">Gibt die API-Antwort und den berechneten Abstand in der JavaScript-Konsole des Storefronts aus. Achtung: Auch Besucher können ihre IP-Geodaten einsehen. Nur vorübergehend zum Testen aktivieren.</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+        <input-field type="text">
+            <name>debugTestIp</name>
+            <label>Test IP address (debug only)</label>
+            <label lang="de-DE">Test-IP-Adresse (nur Debug-Modus)</label>
+            <placeholder>8.8.8.8</placeholder>
+            <helpText>Optional public IPv4 or IPv6 address. Only when debug mode is enabled, this address replaces the visitor IP for API lookup and radius calculation. Empty: use the real visitor IP. Invalid or private test addresses cause no API request. The consent requirement remains active.</helpText>
+            <helpText lang="de-DE">Optionale öffentliche IPv4- oder IPv6-Adresse. Nur bei aktiviertem Debug-Modus ersetzt sie die Besucher-IP für API-Abfrage und Umkreisberechnung. Leer: tatsächliche Besucher-IP verwenden. Ungültige oder private Testadressen lösen keine API-Anfrage aus. Die Einwilligungsprüfung bleibt aktiv.</helpText>
+        </input-field>
+        <input-field type="float">
+            <name>timeoutSeconds</name>
+            <label>API timeout (seconds)</label>
+            <label lang="de-DE">API-Timeout (Sekunden)</label>
+            <helpText>Recommended: 2.5. Values are limited to the range 0.5–10 seconds.</helpText>
+            <helpText lang="de-DE">Empfohlen: 2,5. Werte werden auf 0,5–10 Sekunden begrenzt.</helpText>
+            <defaultValue>2.5</defaultValue>
+        </input-field>
+    </card>
+    <card>
+        <title>Consent for IP transmission</title>
+        <title lang="de-DE">Einwilligung zur IP-Übermittlung</title>
+        <input-field type="bool">
+            <name>consentRequired</name>
+            <label>Require consent before sending the visitor IP</label>
+            <label lang="de-DE">Einwilligung vor Übermittlung der Besucher-IP verlangen</label>
+            <helpText>Recommended and enabled by default. Adds an optional choice to the Shopware cookie manager. Without consent, no external API is called and the outside branch is selected. Turning this off allows external transmission without this plugin's consent check; assess compliance yourself.</helpText>
+            <helpText lang="de-DE">Empfohlen und standardmäßig aktiv. Ergänzt den Shopware-Cookie-Manager um eine optionale Einwilligung. Ohne Zustimmung erfolgt kein API-Aufruf; stattdessen gilt der Besucher als außerhalb. Bei Deaktivierung wird ohne diese Einwilligungsprüfung übertragen; die rechtliche Zulässigkeit ist selbst zu prüfen.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
+    </card>
+    <card>
+        <title>Cache</title>
+        <title lang="de-DE">Zwischenspeicherung</title>
+        <input-field type="int">
+            <name>cacheTtlHours</name>
+            <label>Successful lookup cache duration (hours)</label>
+            <label lang="de-DE">Cache-Dauer erfolgreicher Abfragen (Stunden)</label>
+            <helpText>Recommended: 24. Valid range: 1–168 hours.</helpText>
+            <helpText lang="de-DE">Empfohlen: 24. Gültiger Bereich: 1–168 Stunden.</helpText>
+            <defaultValue>24</defaultValue>
+        </input-field>
+        <input-field type="int">
+            <name>errorTtlMinutes</name>
+            <label>Failed lookup cache duration (minutes)</label>
+            <label lang="de-DE">Cache-Dauer fehlgeschlagener Abfragen (Minuten)</label>
+            <helpText>Recommended: 5. Valid range: 1–60 minutes.</helpText>
+            <helpText lang="de-DE">Empfohlen: 5. Gültiger Bereich: 1–60 Minuten.</helpText>
+            <defaultValue>5</defaultValue>
+        </input-field>
+    </card>
+</config>

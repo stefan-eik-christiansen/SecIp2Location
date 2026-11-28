@@ -1,0 +1,8 @@
+{
+    "secIp2Location": {
+        "cookie": {
+            "name": "IP geolocation (IP2Location)",
+            "description": "Allows your IP address to be sent to ipwho.is or ipwhois.pro to display regional content based on an approximate location."
+        }
+    }
+}

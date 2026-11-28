@@ -1,0 +1,33 @@
+{
+    "name": "sec/ip2location",
+    "description": "IP-based CMS content visibility.",
+    "type": "shopware-platform-plugin",
+    "version": "1.0.8",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Stefan Eik Christiansen",
+            "homepage": "https://uxcart.de/"
+        }
+    ],
+    "require": {
+        "shopware/core": "~6.6.0",
+        "shopware/storefront": "~6.6.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sec\\Ip2Location\\": "src/"
+        }
+    },
+    "extra": {
+        "shopware-plugin-class": "Sec\\Ip2Location\\SecIp2Location",
+        "label": {
+            "de-DE": "IP-Geolocation für Erlebniswelten",
+            "en-GB": "IP geolocation for shopping experiences"
+        },
+        "description": {
+            "de-DE": "Steuert CMS-Inhalte anhand der ungefähren IP-Position.",
+            "en-GB": "Controls CMS content based on approximate IP location."
+        }
+    }
+}

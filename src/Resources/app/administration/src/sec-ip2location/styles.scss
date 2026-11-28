@@ -1,0 +1,72 @@
+.sw-cms-block-sec-ip2location {
+    border: 1px solid #cbd5e1;
+    min-height: 160px;
+    padding: 12px;
+}
+
+.sw-cms-block-sec-ip2location__branch {
+    border: 1px dashed #94a3b8;
+    min-height: 85px;
+    min-width: 0;
+    padding: 8px;
+}
+
+.sw-cms-block-sec-ip2location__contents {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sw-cms-block-sec-ip2location__header {
+    margin-bottom: 12px;
+}
+
+.sw-cms-block-sec-ip2location__hidden {
+    color: #7c8999;
+    font-style: italic;
+}
+
+.sw-cms-block-sec-ip2location__label {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.sw-cms-el-sec-ip2location-settings {
+    background: #edf5fa;
+    border: 1px solid #d1e4ed;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 60px;
+    padding: 12px;
+}
+
+.sw-cms-el-config-sec-ip2location-settings__hint {
+    color: #687585;
+    font-size: 12px;
+}
+
+.sw-cms-preview-sec-ip2location {
+    border: 1px solid #ccd5dd;
+    padding: 5px;
+}
+
+.sw-cms-preview-sec-ip2location__columns {
+    display: grid;
+    gap: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 5px;
+}
+
+.sw-cms-preview-sec-ip2location__columns span {
+    background: #edf5fa;
+    font-size: 10px;
+    padding: 5px 2px;
+    text-align: center;
+}
+
+.sw-cms-preview-sec-ip2location__top {
+    font-size: 10px;
+    font-weight: 600;
+    text-align: center;
+}

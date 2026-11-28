@@ -1,0 +1,27 @@
+{
+    "sec-ip2location": {
+        "cms": {
+            "blockLabel": "IP Geolocation",
+            "configHint": "When 'Do not render block' is selected, no CMS element is delivered for that case. Unknown IP addresses count as outside.",
+            "editHint": "Select this element, then use the gear to configure coordinates, radius and behaviour.",
+            "elementLabel": "IP Geolocation – Block settings",
+            "hideBlock": "Do not render entire block",
+            "inside": "Inside radius",
+            "latitude": "Latitude",
+            "longitude": "Longitude",
+            "notRendered": "The block will not be rendered in this case.",
+            "outside": "Outside radius / unknown IP",
+            "radius": "Radius (kilometres)",
+            "showElement": "Show selected element"
+        },
+        "module": {
+            "description": "Free and paid IP geolocation settings using ipwho.is",
+            "save": "Save",
+            "saveError": "The settings could not be saved.",
+            "saveSuccess": "IP2Location settings saved.",
+            "title": "IP2Location",
+            "providerInfo": "Select Free (https://ipwho.is/, up to 1,000 requests/day/server IP) or Pro (https://ipwhois.pro/, requires a paid subscription and an API key). Pro does not fall back to Free. Visitor IP addresses are sent server-side only. Errors are treated as outside.",
+            "debugInfo": "Debug mode: The full API response (including visitor IP), distance in km, cache status and selected branch are visible in every visitor’s browser console. Enable for testing only; the API key is never shown."
+        }
+    }
+}

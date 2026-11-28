@@ -1,0 +1,26 @@
+{% block sw_sec_ip2location_settings %}
+<sw-page class="sw-sec-ip2location-settings">
+    <template #smart-bar-header>
+        <h2>{{ $tc('sec-ip2location.module.title') }}</h2>
+    </template>
+    <template #smart-bar-actions>
+        <sw-button
+            variant="primary"
+            :is-loading="isSaving"
+            :disabled="isSaving"
+            @click="save"
+        >
+            {{ $tc('sec-ip2location.module.save') }}
+        </sw-button>
+    </template>
+    <template #content>
+        <sw-card-view>
+            <sw-system-config ref="systemConfig" domain="SecIp2Location.config" />
+            <sw-card title="ipwho.is / ipwhois.pro">
+                <p>{{ $tc('sec-ip2location.module.providerInfo') }}</p>
+                <p>{{ $tc('sec-ip2location.module.debugInfo') }}</p>
+            </sw-card>
+        </sw-card-view>
+    </template>
+</sw-page>
+{% endblock %}

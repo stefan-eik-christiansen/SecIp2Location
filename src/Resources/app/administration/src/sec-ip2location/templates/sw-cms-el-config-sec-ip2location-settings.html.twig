@@ -1,0 +1,47 @@
+{% block sw_cms_el_config_sec_ip2location_settings %}
+<div class="sw-cms-el-config-sec-ip2location-settings">
+    <sw-number-field
+        v-model:value="element.config.latitude.value"
+        :label="$tc('sec-ip2location.cms.latitude')"
+        :min="-90"
+        :max="90"
+        :step="0.0000001"
+        :digits="7"
+        number-type="float"
+        @update:value="onConfigChange"
+    />
+    <sw-number-field
+        v-model:value="element.config.longitude.value"
+        :label="$tc('sec-ip2location.cms.longitude')"
+        :min="-180"
+        :max="180"
+        :step="0.0000001"
+        :digits="7"
+        number-type="float"
+        @update:value="onConfigChange"
+    />
+    <sw-number-field
+        v-model:value="element.config.radius.value"
+        :label="$tc('sec-ip2location.cms.radius')"
+        :min="0.01"
+        :step="0.1"
+        number-type="float"
+        @update:value="onConfigChange"
+    />
+    <sw-single-select
+        v-model:value="element.config.insideMode.value"
+        :label="$tc('sec-ip2location.cms.inside')"
+        :options="modeOptions"
+        @update:value="onConfigChange"
+    />
+    <sw-single-select
+        v-model:value="element.config.outsideMode.value"
+        :label="$tc('sec-ip2location.cms.outside')"
+        :options="modeOptions"
+        @update:value="onConfigChange"
+    />
+    <p class="sw-cms-el-config-sec-ip2location-settings__hint">
+        {{ $tc('sec-ip2location.cms.configHint') }}
+    </p>
+</div>
+{% endblock %}

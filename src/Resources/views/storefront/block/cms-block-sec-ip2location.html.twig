@@ -1,0 +1,11 @@
+{% block block_sec_ip2location %}
+    {% set settings = block.slots.getSlot('settings') %}
+    {% if settings %}
+        <div class="sec-ip2location"
+             data-sec-ip2location="true"
+             data-sec-ip2location-url="{{ path('frontend.sec.ip2location.render') }}"
+             data-sec-ip2location-page="{{ cmsPage.id }}"
+             data-sec-ip2location-block="{{ block.id }}"
+             hidden></div>
+    {% endif %}
+{% endblock %}
