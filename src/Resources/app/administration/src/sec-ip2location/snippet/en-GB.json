@@ -1,10 +1,10 @@
 {
     "sec-ip2location": {
         "cms": {
-            "blockLabel": "IP Geolocation",
+            "blockLabel": "Single Geolocation",
             "configHint": "When 'Do not render block' is selected, no CMS element is delivered for that case. Unknown IP addresses count as outside.",
             "editHint": "Select this element, then use the gear to configure coordinates, radius and behaviour.",
-            "elementLabel": "IP Geolocation – Block settings",
+            "elementLabel": "Single Geolocation – Block settings",
             "hideBlock": "Do not render entire block",
             "inside": "Inside radius",
             "latitude": "Latitude",
@@ -12,7 +12,30 @@
             "notRendered": "The block will not be rendered in this case.",
             "outside": "Outside radius / unknown IP",
             "radius": "Radius (kilometres)",
-            "showElement": "Show selected element"
+            "showElement": "Show selected element",
+            "multiBlockLabel": "Multiple Geolocations",
+            "multiSettingsLabel": "Multiple Geolocations – Settings",
+            "multiEditHint": "Configure number of locations, overlapping matches and the outside / unknown IP fallback.",
+            "locationSettingsLabel": "Location – Coordinates and behaviour",
+            "locationCount": "Number of locations (1–15)",
+            "locationCountHint": "“Add location” and “Remove last location” toggle locations in CMS order. Reducing the number preserves the configured content for later use.",
+            "removeLastLocation": "Remove last location",
+            "addLocation": "Add location",
+            "matchMode": "Matches with overlapping radii",
+            "matchAll": "All matching locations",
+            "matchNearest": "Nearest matching location only",
+            "matchFirst": "First matching location in CMS order only",
+            "matchModeHint": "The selection applies to the whole block. A matching location set to “Do not render” does not trigger the outside fallback.",
+            "placeholderHeight": "Loading placeholder height (pixels)",
+            "placeholderHeightHint": "Optional: 0 hides the block until a response arrives. A positive height reserves space to reduce layout shift.",
+            "locationMode": "Behaviour for this location",
+            "location": "Location",
+            "insidePreviewMultiple": "1–15 inside locations",
+            "hideLocation": "Do not render this location",
+            "categoryLabel": "SEC Elements",
+            "removeLocation": "Remove location",
+            "moveLocationUp": "Move location up",
+            "moveLocationDown": "Move location down"
         },
         "module": {
             "description": "Free and paid IP geolocation settings using ipwho.is",
@@ -22,6 +45,17 @@
             "title": "IP2Location",
             "providerInfo": "Select Free (https://ipwho.is/, up to 1,000 requests/day/server IP) or Pro (https://ipwhois.pro/, requires a paid subscription and an API key). Pro does not fall back to Free. Visitor IP addresses are sent server-side only. Errors are treated as outside.",
             "debugInfo": "Debug mode: The full API response (including visitor IP), distance in km, cache status and selected branch are visible in every visitor’s browser console. Enable for testing only; the API key is never shown."
+        }
+    },
+    "apps": {
+        "sw-cms": {
+            "detail": {
+                "label": {
+                    "blockCategory": {
+                        "sec-elements": "SEC Elements"
+                    }
+                }
+            }
         }
     }
 }

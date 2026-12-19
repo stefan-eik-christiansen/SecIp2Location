@@ -1,0 +1,725 @@
+{% block sw_cms_block_sec_ip2location_multiple %}
+<div class="sw-cms-block-sec-ip2location-multiple">
+    <div class="sw-cms-block-sec-ip2location-multiple__header">
+        <slot name="settings">
+            {% block sw_cms_block_sec_ip2location_multiple_slot_settings %}{% endblock %}
+        </slot>
+    </div>
+    <div class="sw-cms-block-sec-ip2location-multiple__columns">
+        <div class="sw-cms-block-sec-ip2location-multiple__inside">
+            <div class="sw-cms-block-sec-ip2location-multiple__toolbar">
+                <div class="sw-cms-block-sec-ip2location-multiple__title">{{ $tc('sec-ip2location.cms.inside') }} ({{ locationCount }}/15)</div>
+                <sw-button
+                    size="small"
+                    :disabled="locationCount >= 15"
+                    :title="$tc('sec-ip2location.cms.addLocation')"
+                    @click.stop.prevent="addLocation"
+                >
+                    {{ $tc('sec-ip2location.cms.addLocation') }}
+                </sw-button>
+            </div>
+            <div v-show="locationEnabled(1)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 1</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(1) || 1 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(1, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(1) || 1 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(1, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(1)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-1">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_1 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(1)">
+                    <slot name="inside-1">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_1 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(1)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(2)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 2</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(2) || 2 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(2, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(2) || 2 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(2, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(2)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-2">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_2 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(2)">
+                    <slot name="inside-2">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_2 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(2)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(3)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 3</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(3) || 3 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(3, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(3) || 3 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(3, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(3)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-3">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_3 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(3)">
+                    <slot name="inside-3">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_3 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(3)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(4)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 4</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(4) || 4 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(4, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(4) || 4 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(4, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(4)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-4">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_4 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(4)">
+                    <slot name="inside-4">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_4 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(4)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(5)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 5</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(5) || 5 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(5, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(5) || 5 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(5, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(5)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-5">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_5 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(5)">
+                    <slot name="inside-5">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_5 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(5)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(6)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 6</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(6) || 6 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(6, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(6) || 6 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(6, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(6)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-6">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_6 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(6)">
+                    <slot name="inside-6">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_6 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(6)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(7)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 7</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(7) || 7 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(7, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(7) || 7 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(7, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(7)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-7">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_7 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(7)">
+                    <slot name="inside-7">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_7 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(7)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(8)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 8</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(8) || 8 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(8, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(8) || 8 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(8, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(8)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-8">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_8 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(8)">
+                    <slot name="inside-8">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_8 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(8)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(9)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 9</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(9) || 9 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(9, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(9) || 9 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(9, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(9)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-9">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_9 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(9)">
+                    <slot name="inside-9">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_9 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(9)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(10)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 10</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(10) || 10 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(10, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(10) || 10 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(10, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(10)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-10">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_10 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(10)">
+                    <slot name="inside-10">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_10 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(10)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(11)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 11</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(11) || 11 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(11, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(11) || 11 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(11, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(11)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-11">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_11 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(11)">
+                    <slot name="inside-11">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_11 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(11)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(12)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 12</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(12) || 12 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(12, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(12) || 12 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(12, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(12)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-12">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_12 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(12)">
+                    <slot name="inside-12">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_12 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(12)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(13)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 13</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(13) || 13 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(13, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(13) || 13 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(13, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(13)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-13">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_13 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(13)">
+                    <slot name="inside-13">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_13 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(13)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(14)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 14</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(14) || 14 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(14, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(14) || 14 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(14, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(14)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-14">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_14 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(14)">
+                    <slot name="inside-14">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_14 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(14)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+            <div v-show="locationEnabled(15)" class="sw-cms-block-sec-ip2location-multiple__location">
+                <div class="sw-cms-block-sec-ip2location-multiple__location-heading">
+                    <div class="sw-cms-block-sec-ip2location-multiple__label">{{ $tc('sec-ip2location.cms.location') }} 15</div>
+                    <div class="sw-cms-block-sec-ip2location-multiple__location-actions">
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(15) || 15 === 1"
+                            :title="$tc('sec-ip2location.cms.moveLocationUp')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationUp')"
+                            @click.stop.prevent="moveLocation(15, -1)"
+                        >
+                            ↑
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            square
+                            :disabled="!locationEnabled(15) || 15 >= locationCount"
+                            :title="$tc('sec-ip2location.cms.moveLocationDown')"
+                            :aria-label="$tc('sec-ip2location.cms.moveLocationDown')"
+                            @click.stop.prevent="moveLocation(15, 1)"
+                        >
+                            ↓
+                        </sw-button>
+                        <sw-button
+                            size="small"
+                            :disabled="locationCount <= 1"
+                            :title="$tc('sec-ip2location.cms.removeLocation')"
+                            @click.stop.prevent="removeLocation(15)"
+                        >
+                            {{ $tc('sec-ip2location.cms.removeLocation') }}
+                        </sw-button>
+                    </div>
+                </div>
+                <slot name="location-settings-15">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_location_settings_15 %}{% endblock %}
+                </slot>
+                <div v-show="locationVisible(15)">
+                    <slot name="inside-15">
+                        {% block sw_cms_block_sec_ip2location_multiple_slot_inside_15 %}{% endblock %}
+                    </slot>
+                </div>
+                <div v-show="!locationVisible(15)" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                    {{ $tc('sec-ip2location.cms.notRendered') }}
+                </div>
+            </div>
+        </div>
+        <div class="sw-cms-block-sec-ip2location-multiple__outside">
+            <div class="sw-cms-block-sec-ip2location-multiple__title">{{ $tc('sec-ip2location.cms.outside') }}</div>
+            <div v-show="outsideVisible">
+                <slot name="outside">
+                    {% block sw_cms_block_sec_ip2location_multiple_slot_outside %}{% endblock %}
+                </slot>
+            </div>
+            <div v-show="!outsideVisible" class="sw-cms-block-sec-ip2location-multiple__hidden">
+                {{ $tc('sec-ip2location.cms.notRendered') }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,8 +1,42 @@
 # Changelog
 
-## [1.0.8] - 2026-11-28
+## [1.0.12] - 2026-12-19
 
-- added: plugin icon
+- Pfeiltasten zum Verschieben bereits angelegter Standorte im CMS-Editor ergänzt; die nicht mögliche Richtung am Anfang beziehungsweise Ende ist deaktiviert.
+- Koordinaten, Radius, Anzeigemodus und CMS-Inhalt werden beim Verschieben gemeinsam mit dem Standort getauscht; die technischen CMS-Slot-IDs bleiben erhalten.
+- Deutsche und englische Beschriftungen sowie Regressionstests zur Standortreihenfolge ergänzt.
+
+## [1.0.11] - 2026-12-18
+
+- Standortverwaltung des Mehrfachblocks direkt in der CMS-Arbeitsfläche ergänzt: Hinzufügen bis zu 15 und Entfernen beliebiger aktiver Standorte ab mindestens einem Standort.
+- Beim Entfernen eines Standorts rücken die folgenden Koordinaten, Einstellungen und CMS-Inhalte in der Standortreihenfolge nach.
+- Die gemeinsame Kategorie SEC Elements als aufklappbare Struktur mit direkt per Drag-and-drop auswählbaren Blöcken im CMS-Menü dargestellt.
+- Blöcke anderer Erweiterungen mit derselben Kategorie bleiben im Strukturbaum sichtbar; die regulären Kategorien behalten ihre bisherige Auswahl.
+
+## [1.0.10] - 2026-12-18
+
+- Fehler beim Speichern von Erlebniswelten mit „Mehrere Geolocations“ behoben: Alle 15 Standort- und Inhalts-Slots bleiben im CMS-Editor initialisiert, auch wenn sie aktuell ausgeblendet sind.
+- Allen CMS-Slots schon beim Anlegen eines Blocks eine eigene Standardkonfiguration zugewiesen, damit Shopwares Slot-Validierung nicht auf `undefined` trifft.
+- Im CMS-Editor bedingtes Entfernen von Slots (`v-if`) durch reine Sichtbarkeitssteuerung (`v-show`) ersetzt, damit auch in Bestandsblöcken ausgeblendete Slots initialisiert bleiben.
+- Dieselbe Absicherung für ausgeblendete Inhalts-Slots des bestehenden Blocks „Einzelne Geolocation“ umgesetzt.
+- Vier neue Administration-Regressionstests für die 32 Mehrfach-Slots, den Einzelblock und die Sichtbarkeit ergänzt.
+- Technische Slot-Namen, Standortkonfiguration und Storefront-Ausgabe unverändert beibehalten.
+
+## [1.0.9] - 2026-12-17
+
+- Zweiten CMS-Block „Mehrere Geolocations“ in der gemeinsamen Kategorie „SEC Elements“ ergänzt; der bisherige Einzelblock und seine gespeicherten Slots bleiben unverändert.
+- Bis zu 15 nummerierte Standortbereiche mit eigenen Koordinaten, Radius, Anzeigemodus und austauschbarem CMS-Element sowie einem gemeinsamen Außenzweig rechts eingerichtet.
+- Globale Trefferauswahl „Alle“, „Nächstgelegener“ oder „Erster in CMS-Reihenfolge“ für überschneidende Radien hinzugefügt; Standortanzahl zwischen 1 und 15 einstellbar.
+- Gebündelte Standortauswertung mit einer AJAX-Anfrage und einer gemeinsamen IP-Geolokalisierung realisiert; nur anzuzeigende CMS-Slots werden serverseitig aufgelöst und ausgeliefert.
+- Optionale Platzhalterhöhe zur Verringerung von Layoutverschiebungen während des Nachladens ergänzt.
+- Deutsche und englische Administration-Texte, Debug-Informationen und README erweitert.
+
+## [1.0.8] - 2026-12-17
+
+- CMS-Block im deutschen Backend in „Einzelne Geolocation“ und im englischen Backend in „Single Geolocation“ umbenannt; Vorschau und Blockeinstellungs-Element entsprechend angepasst.
+- CMS-Block von „Text“ in die gemeinsame Kategorie „SEC Elements“ (`sec-elements`) verschoben; bereits vorhandene CMS-Blöcke anderer Erweiterungen werden nicht verändert.
+- Deutsch- und englischsprachigen Kategorienamen unabhängig von anderen Plugins registriert.
+- README mit aktualisiertem Kategoriepfad und Blocknamen ergänzt.
 
 ## [1.0.7] - 2026-11-28
 

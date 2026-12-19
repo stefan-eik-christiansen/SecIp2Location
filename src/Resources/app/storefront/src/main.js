@@ -12,7 +12,17 @@ const hasConsentCookie = () => document.cookie.split(';').some((part) => {
 const printDebug = (debug, blockId) => {
     console.groupCollapsed('[SecIp2Location] Geolocation', blockId);
     console.log('API Response:', debug.apiResponse);
-    console.log('Abstand (km):', debug.distanceKm);
+    if (Array.isArray(debug.locations)) {
+        console.table(debug.locations);
+        console.log('Trefferauswahl:', {
+            matchMode: debug.matchMode,
+            outside: debug.outside,
+            outsideMode: debug.outsideMode,
+            selectedLocations: debug.selectedLocations,
+        });
+    } else {
+        console.log('Abstand (km):', debug.distanceKm);
+    }
     console.log('Auswertung:', {
         center: debug.center,
         radiusKm: debug.radiusKm,
@@ -42,7 +52,15 @@ const loadBlock = async (container) => {
     container.secIp2LocationController = controller;
     container.replaceChildren();
     container.hidden = true;
-    block.style.display = 'none';
+    const placeholderHeight = Number(container.dataset.secIp2locationPlaceholderHeight || 0);
+    if (Number.isFinite(placeholderHeight) && placeholderHeight > 0 && placeholderHeight <= 1000) {
+        container.hidden = false;
+        container.style.minHeight = `${placeholderHeight}px`;
+        block.style.removeProperty('display');
+    } else {
+        container.style.removeProperty('min-height');
+        block.style.display = 'none';
+    }
 
     const form = new FormData();
     form.append('pageId', container.dataset.secIp2locationPage || '');
@@ -58,8 +76,12 @@ const loadBlock = async (container) => {
             signal: controller.signal,
         });
 
-        if (!response.ok || sequence !== container.secIp2LocationSequence) {
+        if (sequence !== container.secIp2LocationSequence) {
             return;
+        }
+
+        if (!response.ok) {
+            throw new Error('location_lookup_failed');
         }
 
         const contentType = response.headers.get('Content-Type') || '';
@@ -75,14 +97,22 @@ const loadBlock = async (container) => {
             html = await response.text();
         }
 
-        if (sequence !== container.secIp2LocationSequence || !html.trim()) {
+        if (sequence !== container.secIp2LocationSequence) {
             return;
         }
 
-        // Only the selected CMS slot is received. No HTML from the other branch is downloaded.
+        if (!html.trim()) {
+            container.hidden = true;
+            container.style.removeProperty('min-height');
+            block.style.display = 'none';
+            return;
+        }
+
+        // Only selected CMS slots are received. Hidden and inactive slots are never sent.
         const fragment = document.createRange().createContextualFragment(html);
         container.replaceChildren(fragment);
         container.hidden = false;
+        container.style.removeProperty('min-height');
         block.style.removeProperty('display');
 
         if (window.PluginManager) {
@@ -91,6 +121,9 @@ const loadBlock = async (container) => {
     } catch (error) {
         // Transport errors and cancelled requests both leave the block empty and hidden.
         if (error.name !== 'AbortError' && sequence === container.secIp2LocationSequence) {
+            container.hidden = true;
+            container.style.removeProperty('min-height');
+            block.style.display = 'none';
             console.warn('[SecIp2Location] CMS-Block konnte nicht geladen werden.');
         }
     }

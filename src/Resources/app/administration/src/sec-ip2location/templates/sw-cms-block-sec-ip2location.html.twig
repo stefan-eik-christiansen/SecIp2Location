@@ -8,19 +8,23 @@
     <div class="sw-cms-block-sec-ip2location__contents">
         <div class="sw-cms-block-sec-ip2location__branch">
             <div class="sw-cms-block-sec-ip2location__label">{{ $tc('sec-ip2location.cms.inside') }}</div>
-            <slot v-if="branchVisible('inside')" name="inside">
-                {% block sw_cms_block_sec_ip2location_slot_inside %}{% endblock %}
-            </slot>
-            <div v-else class="sw-cms-block-sec-ip2location__hidden">
+            <div v-show="branchVisible('inside')">
+                <slot name="inside">
+                    {% block sw_cms_block_sec_ip2location_slot_inside %}{% endblock %}
+                </slot>
+            </div>
+            <div v-show="!branchVisible('inside')" class="sw-cms-block-sec-ip2location__hidden">
                 {{ $tc('sec-ip2location.cms.notRendered') }}
             </div>
         </div>
         <div class="sw-cms-block-sec-ip2location__branch">
             <div class="sw-cms-block-sec-ip2location__label">{{ $tc('sec-ip2location.cms.outside') }}</div>
-            <slot v-if="branchVisible('outside')" name="outside">
-                {% block sw_cms_block_sec_ip2location_slot_outside %}{% endblock %}
-            </slot>
-            <div v-else class="sw-cms-block-sec-ip2location__hidden">
+            <div v-show="branchVisible('outside')">
+                <slot name="outside">
+                    {% block sw_cms_block_sec_ip2location_slot_outside %}{% endblock %}
+                </slot>
+            </div>
+            <div v-show="!branchVisible('outside')" class="sw-cms-block-sec-ip2location__hidden">
                 {{ $tc('sec-ip2location.cms.notRendered') }}
             </div>
         </div>

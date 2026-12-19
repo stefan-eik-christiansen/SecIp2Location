@@ -1,0 +1,45 @@
+{% block sw_cms_el_config_sec_ip2location_multiple_settings %}
+<div class="sw-cms-el-config-sec-ip2location-multiple-settings">
+    <p>{{ $tc('sec-ip2location.cms.locationCountHint') }}</p>
+    <sw-number-field
+        v-model:value="element.config.locationCount.value"
+        :label="$tc('sec-ip2location.cms.locationCount')"
+        :min="1"
+        :max="15"
+        :step="1"
+        number-type="int"
+        @update:value="onConfigChange"
+    />
+    <div class="sw-cms-el-config-sec-ip2location-multiple-settings__actions">
+        <sw-button size="small" :disabled="locationCount <= 1" @click="changeCount(-1)">
+            {{ $tc('sec-ip2location.cms.removeLastLocation') }}
+        </sw-button>
+        <sw-button size="small" :disabled="locationCount >= 15" @click="changeCount(1)">
+            {{ $tc('sec-ip2location.cms.addLocation') }}
+        </sw-button>
+    </div>
+    <sw-single-select
+        v-model:value="element.config.matchMode.value"
+        :label="$tc('sec-ip2location.cms.matchMode')"
+        :options="matchOptions"
+        @update:value="onConfigChange"
+    />
+    <p>{{ $tc('sec-ip2location.cms.matchModeHint') }}</p>
+    <sw-single-select
+        v-model:value="element.config.outsideMode.value"
+        :label="$tc('sec-ip2location.cms.outside')"
+        :options="modeOptions"
+        @update:value="onConfigChange"
+    />
+    <sw-number-field
+        v-model:value="element.config.placeholderHeight.value"
+        :label="$tc('sec-ip2location.cms.placeholderHeight')"
+        :min="0"
+        :max="1000"
+        :step="10"
+        number-type="int"
+        @update:value="onConfigChange"
+    />
+    <p>{{ $tc('sec-ip2location.cms.placeholderHeightHint') }}</p>
+</div>
+{% endblock %}

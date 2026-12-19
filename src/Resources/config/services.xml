@@ -8,9 +8,12 @@
             <argument type="service" id="cache.app" />
             <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService" />
         </service>
+        <service id="Sec\Ip2Location\Service\MultipleLocationMatcher" />
         <service id="Sec\Ip2Location\Controller\LocationBlockController" public="true">
-            <argument type="service" id="Shopware\Core\Content\Cms\SalesChannel\SalesChannelCmsPageLoader" />
+            <argument type="service" id="cms_page.repository" />
+            <argument type="service" id="Shopware\Core\Content\Cms\DataResolver\CmsSlotsDataResolver" />
             <argument type="service" id="Sec\Ip2Location\Service\GeoLocator" />
+            <argument type="service" id="Sec\Ip2Location\Service\MultipleLocationMatcher" />
             <call method="setContainer">
                 <argument type="service" id="service_container" />
             </call>

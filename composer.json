@@ -2,7 +2,7 @@
     "name": "sec/ip2location",
     "description": "IP-based CMS content visibility.",
     "type": "shopware-platform-plugin",
-    "version": "1.0.8",
+    "version": "1.0.12",
     "license": "MIT",
     "authors": [
         {

@@ -1,0 +1,46 @@
+{% block sw_cms_sidebar_block_overview_category %}
+    <div v-if="secElementsBlocks.length" class="sec-ip2location-cms-tree">
+        <button
+            type="button"
+            class="sec-ip2location-cms-tree__heading"
+            :aria-expanded="secElementsExpanded"
+            @click="toggleSecElements"
+        >
+            <sw-icon :name="secElementsExpanded ? 'regular-chevron-down' : 'regular-chevron-right'" size="12" />
+            {{ $tc('sec-ip2location.cms.categoryLabel') }}
+        </button>
+        <div v-show="secElementsExpanded" class="sec-ip2location-cms-tree__items">
+            <div
+                v-for="block in secElementsBlocks"
+                :key="block.name"
+                class="sw-cms-sidebar__block sec-ip2location-cms-tree__item"
+            >
+                <div class="sw-cms-sidebar__block-preview-with-actions">
+                    <div
+                        v-draggable="{ dragGroup: 'cms-stage', data: { block }, onDrop: onBlockStageDrop }"
+                        class="sw-cms-sidebar__block-preview"
+                        :class="{ 'has--no-label': !block.label }"
+                    >
+                        <component :is="block.previewComponent" :block="block" />
+                    </div>
+                </div>
+                <span v-if="block.label" class="sw-cms-sidebar__block-label">{{ $tc(block.label) }}</span>
+            </div>
+        </div>
+    </div>
+    {% parent %}
+{% endblock %}
+
+{% block sw_cms_sidebar_block_overview_category_options %}
+    <template v-for="blockCategory in cmsBlockCategories" :key="blockCategory.value">
+        <option v-if="blockCategory.value !== 'sec-elements'" :value="blockCategory.value">
+            {{ $tc(blockCategory.label) }}
+        </option>
+    </template>
+{% endblock %}
+
+{% block sw_cms_sidebar_block_overview_preview %}
+    <template v-if="currentBlockCategory !== 'sec-elements'">
+        {% parent %}
+    </template>
+{% endblock %}

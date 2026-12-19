@@ -1,16 +1,18 @@
 # SecIp2Location
 
-Geolokalisierung über die Besucher-IP für Shopware-6.6-Erlebniswelten: Der CMS-Block zeigt je nach Umkreis ein ausgewähltes Element oder rendert den Block nicht.
+Geolokalisierung über die Besucher-IP für Shopware-6.6-Erlebniswelten: Zwei CMS-Blöcke für einzelne Standorte oder 1–15 Standorte mit individuell konfigurierten Umkreisen, Inhalten und Sichtbarkeit.
 
 ## Beschreibung
 
-Der CMS-Block **IP-Geolocation** bietet drei feste Slots:
+Der CMS-Block **Einzelne Geolocation** gehört zur gemeinsamen Kategorie **SEC Elements**. Die Kategorie verwendet wie andere SEC-CMS-Erweiterungen die technische Kennung `sec-elements`. Bereits registrierte Blöcke anderer Plugins bleiben darin enthalten; die Kategoriebezeichnung ist auch ohne weitere SEC-Erweiterung verfügbar.
 
-- **IP-Geolocation – Blockeinstellungen:** Breitengrad (−90 bis 90), Längengrad (−180 bis 180), Radius in Kilometern sowie das Verhalten für „innerhalb“ und „außerhalb“.
+Der Block bietet drei feste Slots:
+
+- **Einzelne Geolocation – Blockeinstellungen:** Breitengrad (−90 bis 90), Längengrad (−180 bis 180), Radius in Kilometern sowie das Verhalten für „innerhalb“ und „außerhalb“.
 - **Innerhalb des Radius:** ein beliebig austauschbares, vom Shopware-CMS unterstütztes Element, wenn für diesen Zweig „Ausgewähltes Element anzeigen“ eingestellt ist.
 - **Außerhalb / IP nicht ermittelbar:** ein austauschbares CMS-Element für den anderen Zweig, sofern er auf „Anzeigen“ steht.
 
-**Einstellungen eines Blocks:** Den Block in der Erlebniswelt hinzufügen, in der sichtbar dargestellten oberen Zeile **„IP-Geolocation – Blockeinstellungen“** anklicken und das Zahnrad für die Elementkonfiguration öffnen. Dort stehen die Koordinaten, der Radius und zwei Auswahlfelder bereit. Wenn für einen Zweig „Gesamten Block nicht rendern“ eingestellt ist, entfällt dessen Elementauswahl im Blockeditor. Die Konfiguration ist pro Block individuell.
+**Einstellungen eines Blocks:** Den Block in der Erlebniswelt hinzufügen, in der sichtbar dargestellten oberen Zeile **„Einzelne Geolocation – Blockeinstellungen“** anklicken und das Zahnrad für die Elementkonfiguration öffnen. Dort stehen die Koordinaten, der Radius und zwei Auswahlfelder bereit. Wenn für einen Zweig „Gesamten Block nicht rendern“ eingestellt ist, entfällt dessen Elementauswahl im Blockeditor. Die Konfiguration ist pro Block individuell.
 
 **Globale API-Einstellungen:** **Einstellungen → Erweiterungen → IP2Location**. Dort können die API-Abfragen aktiviert/deaktiviert, die **alternative** Verwendung der kostenlosen oder kostenpflichtigen API gewählt, ein Pro-API-Schlüssel hinterlegt, der Debug-Modus aktiviert, die **optionale Einwilligungsprüfung im Shopware-Cookie-Manager** konfiguriert, die Zeitüberschreitung (Sekunden) und die Cache-Dauer für erfolgreiche und fehlgeschlagene Abfragen festgelegt werden. Shopware speichert diese Werte in `SecIp2Location.config.*`. Die Einstellungen gelten global für alle Verkaufskanäle.
 
@@ -28,9 +30,33 @@ Die Option kann durch den Shopbetreiber deaktiviert werden; **dann verwendet das
 
 **Geolocation:** [ipwho.is](https://ipwho.is/), kostenlos, kommerziell nutzbar. Der Free-Endpunkt erlaubt derzeit 1.000 Anfragen pro Tag je aufrufender Server-IP, bietet aber keine Verfügbarkeitsgarantie. IP-Koordinaten sind Näherungswerte auf Stadt-/Regionalebene, keine GPS-Standorte. Bei unbekannter, privater oder nicht auflösbarer IP – ebenso bei deaktivierter API – gilt der Besucher als außerhalb. Das schließt beim lokalen Test ohne konfigurierte Test-IP insbesondere `127.0.0.1` und `::1` ein.
 
-**Cache und Rendering:** Die Seite selbst darf im Shopware-HTTP-Cache verbleiben. Ein JavaScript ruft über einen POST-Endpunkt individuell den zugehörigen, serverseitig nach IP ausgewerteten CMS-Inhalt ab. Die Antwort liefert ausschließlich das tatsächlich ausgewählte CMS-Element, niemals den ausgeblendeten Zweig. Im Modus „Nicht rendern“ bleibt der Block vollständig unsichtbar und ohne CMS-Inhalt. Für Consent-Änderungen wird der technisch notwendige, versteckte Platzhalter im DOM beibehalten, damit der Block ohne Seitenwechsel erneut nachgeladen werden kann. Die IP-Abfrage wird global über `cache.app` zwischengespeichert: standardmäßig 24 Stunden bei Erfolg, fünf Minuten bei Fehlern. Cache-Einträge sind nach Provider-Modus und Debug-Modus getrennt. Nach dem Update auf 1.0.6 werden ältere Debug-Cache-Einträge nicht mehr verwendet. Der Cache-Schlüssel enthält einen SHA-256-Hash statt der Klartext-IP.
+**Cache und Rendering:** Die Seite selbst darf im Shopware-HTTP-Cache verbleiben. Ein JavaScript ruft über einen POST-Endpunkt individuell den zugehörigen, serverseitig nach IP ausgewerteten CMS-Inhalt ab. Die Antwort enthält nur die ausgewählten CMS-Inhaltsslots (einen beim Einzelblock, einen oder mehrere beim Mehrfachblock), niemals ausgeblendete Zweige. Im Modus „Nicht rendern“ bleibt der Block vollständig unsichtbar und ohne CMS-Inhalt. Für Consent-Änderungen wird der technisch notwendige, versteckte Platzhalter im DOM beibehalten, damit der Block ohne Seitenwechsel erneut nachgeladen werden kann. Die IP-Abfrage wird global über `cache.app` zwischengespeichert: standardmäßig 24 Stunden bei Erfolg, fünf Minuten bei Fehlern. Cache-Einträge sind nach Provider-Modus und Debug-Modus getrennt. Nach dem Update auf 1.0.6 werden ältere Debug-Cache-Einträge nicht mehr verwendet. Der Cache-Schlüssel enthält einen SHA-256-Hash statt der Klartext-IP.
 
 Die Geolokalisierung ist eine Näherung und eignet sich nicht für strikt sicherheitsrelevante Zugriffsbeschränkungen. Content erscheint nach dem AJAX-Abruf, deshalb bleibt der Block ohne JavaScript verborgen. Standard-CMS-Typen wie Text, Bild oder HTML sind vorgesehen; komplexe kontextabhängige CMS-Elemente (z. B. Produktdaten und Formulare) müssen im Zielshop gesondert getestet werden. Das Plugin verhindert nicht, dass Inhalte an anderen Stellen oder über anderweitige APIs sichtbar sind.
+
+## Mehrere Geolocations (ab 1.0.9)
+
+Unter **Inhalte → Erlebniswelten → SEC Elements → Mehrere Geolocations** steht ein zweiter Block zur Verfügung. **Einzelne Geolocation** behält seine bestehenden Slots und Einstellungen und bleibt mit gespeicherten CMS-Seiten kompatibel.
+
+Der Mehrfachblock besitzt links 1–15 nummerierte Standorte (jeweils einen Settings-Slot für **Breitengrad, Längengrad, Radius und Verhalten** sowie einen frei austauschbaren CMS-Inhalts-Slot). Rechts befindet sich genau ein gemeinsamer Slot **„Außerhalb des Radius / IP unbekannt“**. Die zentrale Blockkonfiguration bietet das Hinzufügen und Entfernen des letzten Standorts, das Verhalten des Außenzweigs sowie die Auswahl für überschneidende Radien:
+
+- **Alle passenden Standorte:** alle Treffer in der Reihenfolge ihrer nummerierten CMS-Slots anzeigen, sofern sie nicht auf „Nicht rendern“ stehen.
+- **Nur der nächstgelegene:** innerhalb der jeweiligen Radien den geografisch nächstgelegenen Treffer auswählen; bei identischem Abstand gewinnt die frühere CMS-Position.
+- **Nur der erste:** den ersten Treffer gemäß nummerierter CMS-Reihenfolge auswählen.
+
+**Wichtig:** Ein Treffer gilt unabhängig davon als passend, ob dessen Verhalten „Anzeigen“ oder „Diesen Standort nicht rendern“ ist. Trifft beispielsweise die nächstgelegene Filiale auf „Nicht rendern“, wird der gesamte Block verborgen. Die Außenseite wird nur verwendet, wenn überhaupt kein Radius trifft oder die IP nicht ermittelt werden kann. Bei „Alle“ können auch mehrere Inhalte gleichzeitig erscheinen; dabei blendet „Diesen Standort nicht rendern“ nur den betreffenden Standort aus. Beim Reduzieren der Anzahl werden inaktive Slots nicht ausgegeben; deren gespeicherte Daten bleiben für später erhalten. Die CMS-Reihenfolge ergibt sich aus den festen Standortnummern 1–15 (Reihenfolge im CMS-Editor per Pfeiltasten veränderbar).
+
+**Standorte direkt im Editor verwalten (ab 1.0.11):** In der linken Spalte des Mehrfachblocks gibt es eine Schaltfläche „Standort hinzufügen“ und an jedem aktiven Standort „Standort entfernen“. Möglich sind mindestens einer und höchstens 15 Standorte. Wird ein Standort in der Mitte entfernt, werden die nachfolgenden Einstellungen und Inhalts-Slots aufgerückt und der letzte freigewordene Standort zurückgesetzt. Die bestehende Einstellung für die Standortanzahl bleibt ebenfalls verfügbar. Das Entfernen eines Standorts im Editor ist im Gegensatz zur bloßen Reduktion der Anzahl in den Einstellungen mit einem Löschen seiner gespeicherten Inhalte verbunden; vor dem Speichern kann die CMS-Änderung verworfen werden.
+
+**Blockauswahl (ab 1.0.11):** Im CMS-Menü „Blöcke hinzufügen“ erscheint „SEC Elements“ als aufklappbare Struktur. Darunter werden alle registrierten Blöcke der gemeinsamen technischen Kategorie `sec-elements` direkt als Drag-and-drop-Vorschauen angezeigt – auch Blöcke anderer installierter SEC-Erweiterungen. Die übrigen Shopware-Blockkategorien bleiben als reguläre Auswahl verfügbar. Blöcke werden wie gewohnt durch Ziehen in das Layout eingefügt.
+
+**Standortreihenfolge anpassen (ab 1.0.12):** In der Überschrift jedes aktiven Standorts stehen die Pfeiltasten **↑** und **↓**. Die Aufwärtstaste des ersten und die Abwärtstaste des letzten Standorts sind deaktiviert. Ein Klick vertauscht den Standort mit dem direkten Nachbarn einschließlich Koordinaten, Radius, Verhalten und zugehörigem CMS-Inhalt. Die Reihenfolge für „Erster Treffer“ ändert sich entsprechend. Die Standortanzahl, die technische Slot-ID und der gemeinsame Außenzweig bleiben unverändert. Änderungen werden mit der Erlebniswelt gespeichert.
+
+**Speichern im CMS-Editor (ab 1.0.10):** Alle 32 technischen Slots des Mehrfachblocks erhalten beim Anlegen eine gültige Konfiguration. Standorte oberhalb der eingestellten Standortanzahl und Inhalts-Slots mit dem Modus „Nicht rendern“ bleiben im Administration-Editor technisch initialisiert, werden dort jedoch ausgeblendet. Dadurch kann Shopwares CMS-Validierung auch diese Slots prüfen, ohne dass das Speichern fehlschlägt. Bereits angelegte Inhalte und Standortnummern bleiben erhalten. Die Storefront-Ausgabe ist von dieser Editor-Anpassung nicht betroffen.
+
+**Performance:** Pro Mehrfachblock erfolgt genau eine asynchrone Anfrage an den Plugin-Endpunkt und höchstens eine externe IP-Abfrage bei Cache-Miss. Es werden höchstens 15 einfache Haversine-Distanzen berechnet. Anders als beim bisherigen Einzelblock lädt der Mehrfachblock die CMS-Seite ohne vollständige Slot-Auflösung und reichert nur die tatsächlich anzuzeigenden Inhalts-Slots mit Shopwares CMS-Resolver an. Bei keiner Freigabe greift weiterhin die globale Consent-Sperre. Optional lässt sich eine **Platzhalterhöhe** (0–1.000 px, Standard 0) für eine geringere Layoutverschiebung beim Nachladen einstellen. Die Startseite und Reverse Proxies bleiben unabhängig davon HTTP-cachebar, während die standortabhängige Antwort `private, no-store` bleibt. 
+
+Bei 15 Standorten werden intern bis zu 32 feste CMS-Slots registriert. Dadurch sind insbesondere im CMS-Editor mehr Strukturdaten vorhanden, auch wenn nur ein Standort aktiv ist. Für Shopware-6.6-Elementtypen mit komplexer kontextabhängiger Auflösung bleibt ein Integrationstest erforderlich. Der Inhalt wird erst mit aktivem Storefront-JavaScript geladen.
 
 ## Installation
 
@@ -42,7 +68,7 @@ Die Geolokalisierung ist eine Näherung und eignet sich nicht für strikt sicher
 6. Administration im Browser vollständig neu laden (Hard Reload).
 7. Unter **Einstellungen → Erweiterungen → IP2Location** die globalen API-Einstellungen prüfen und speichern.
 8. Beim standardmäßig aktiven Cookie-Handling im Shopware-Cookie-Manager die Zustimmung **IP-Standortbestimmung (IP2Location)** aktivieren, um innerhalb des Radius liegende Inhalte zu testen. Ohne Zustimmung wird nur der Außenzweig verwendet.
-9. Unter **Inhalte → Erlebniswelten → Block hinzufügen → Text** den Block **IP-Geolocation** auswählen und anschließend das oben angezeigte Einstellungen-Element sowie die beiden Inhalts-Slots bearbeiten.
+9. Unter **Inhalte → Erlebniswelten → Block hinzufügen → SEC Elements** **Einzelne Geolocation** oder **Mehrere Geolocations** auswählen. Beim Einzelblock die Einstellungszeile und zwei Inhalts-Slots konfigurieren; beim Mehrfachblock die globale Einstellungszeile, die Standort-Einstellungen und deren Inhalts-Slots sowie rechts den gemeinsamen Außenzweig.
 10. Die korrekte Trusted-Proxy-Konfiguration sicherstellen, damit `Request::getClientIp()` die echte Besucher-IP erhält.
 
 ## Voraussetzungen
@@ -52,6 +78,10 @@ Shopware **6.6.x**, PHP 8.2 oder neuer, serverseitiger HTTPS-Zugriff auf `ipwho.
 ## Datenschutz
 
 Die IP wird **nur bei vorhandener Zustimmung oder bewusst ausgeschalteter Einwilligungsprüfung** vom Shopserver an ipwho.is (Free) oder ipwhois.pro (Pro) übertragen. Die serverseitige Übermittlung ist **keine Anonymisierung**. Die Einwilligung und Drittlandübermittlung sowie Datenschutzhinweise sind vor Produktivbetrieb rechtlich zu prüfen; das Plugin ist keine vollständige CMP- oder DSGVO-Compliance-Garantie. Das Plugin schreibt selbst keine IP-Adressen im Klartext in Logs. Der reguläre Zugriffsschutz und Server-Log-Betrieb bleiben unberührt. Der Pro-Schlüssel wird entsprechend der ipwhois.pro-Dokumentation als Query-Parameter an die API übertragen (HTTPS, ausschließlich serverseitig); durch Logging von ausgehenden Request-URLs könnte er serverseitig sichtbar werden. Die Debug-Ausgabe darf keine Zugangsdaten enthalten.
+
+## Teststatus
+
+PHP-Syntax, JavaScript-Syntax, XML- und JSON-Struktur sowie die ZIP-Integrität wurden geprüft. Außerdem wurden vier isolierte Administration-Regressionstests für die Slot-Initialisierung ergänzt; diese ersetzen keinen Shopware-Browser-Integrationstest. Eine laufende Shopware-6.6.10.20-Instanz steht hier für einen vollständigen Administration-Build, Installations- und Browser-Integrationstest nicht zur Verfügung.
 
 ## Lizenz
 

@@ -1,0 +1,12 @@
+{% block block_sec_ip2location_multiple %}
+    {% set settings = block.slots.getSlot('settings') %}
+    {% if settings and settings.type == 'sec-ip2location-multiple-settings' %}
+        <div class="sec-ip2location"
+             data-sec-ip2location="true"
+             data-sec-ip2location-url="{{ path('frontend.sec.ip2location.render') }}"
+             data-sec-ip2location-page="{{ cmsPage.id }}"
+             data-sec-ip2location-block="{{ block.id }}"
+             data-sec-ip2location-placeholder-height="{{ settings.config.placeholderHeight.value|default(0) }}"
+             hidden></div>
+    {% endif %}
+{% endblock %}

@@ -1,10 +1,10 @@
 {
     "sec-ip2location": {
         "cms": {
-            "blockLabel": "IP-Geolocation",
+            "blockLabel": "Einzelne Geolocation",
             "configHint": "Bei 'Block nicht rendern' wird kein CMS-Element für diesen Fall ausgeliefert. Nicht ermittelbare IP-Adressen gelten als außerhalb.",
             "editHint": "Anklicken und über das Zahnrad Koordinaten, Umkreis und Verhalten einstellen.",
-            "elementLabel": "IP-Geolocation – Blockeinstellungen",
+            "elementLabel": "Einzelne Geolocation – Blockeinstellungen",
             "hideBlock": "Gesamten Block nicht rendern",
             "inside": "Innerhalb des Radius",
             "latitude": "Breitengrad (Latitude)",
@@ -12,7 +12,30 @@
             "notRendered": "Block wird in diesem Fall nicht gerendert.",
             "outside": "Außerhalb des Radius / IP unbekannt",
             "radius": "Radius (Kilometer)",
-            "showElement": "Ausgewähltes Element anzeigen"
+            "showElement": "Ausgewähltes Element anzeigen",
+            "multiBlockLabel": "Mehrere Geolocations",
+            "multiSettingsLabel": "Mehrere Geolocations – Einstellungen",
+            "multiEditHint": "Anzahl, Trefferauswahl und Alternative für unbekannte IP oder außerhalb konfigurieren.",
+            "locationSettingsLabel": "Standort – Koordinaten und Verhalten",
+            "locationCount": "Anzahl Standorte (1–15)",
+            "locationCountHint": "Über „Standort hinzufügen“ oder „Letzten Standort entfernen“ werden die Standorte in CMS-Reihenfolge eingeblendet. Beim Reduzieren bleiben gespeicherte Inhalte für eine spätere Erweiterung erhalten.",
+            "removeLastLocation": "Letzten Standort entfernen",
+            "addLocation": "Standort hinzufügen",
+            "matchMode": "Treffer bei überlappenden Radien",
+            "matchAll": "Alle passenden Standorte",
+            "matchNearest": "Nur den nächstgelegenen Standort",
+            "matchFirst": "Nur den ersten Standort in CMS-Reihenfolge",
+            "matchModeHint": "Bei mehreren Treffern gilt die Auswahl für den gesamten Block. Ein passender Standort mit „Nicht rendern“ wird nicht durch die Außenalternative ersetzt.",
+            "placeholderHeight": "Platzhalterhöhe während des Ladens (Pixel)",
+            "placeholderHeightHint": "Optional: 0 blendet den Block bis zur Antwort aus. Eine Höhe größer 0 reserviert Platz, um Layoutverschiebungen beim Laden zu vermindern.",
+            "locationMode": "Verhalten für diesen Standort",
+            "location": "Standort",
+            "insidePreviewMultiple": "1–15 Standorte innerhalb",
+            "hideLocation": "Diesen Standort nicht rendern",
+            "categoryLabel": "SEC Elements",
+            "removeLocation": "Standort entfernen",
+            "moveLocationUp": "Standort nach oben verschieben",
+            "moveLocationDown": "Standort nach unten verschieben"
         },
         "module": {
             "description": "Einstellungen für die kostenlose und kostenpflichtige IP-Geolocation über ipwho.is",
@@ -22,6 +45,17 @@
             "title": "IP2Location",
             "providerInfo": "Wähle Free (https://ipwho.is/, bis zu 1.000 Aufrufe pro Tag/Server-IP) oder Pro (https://ipwhois.pro/, eigener API-Schlüssel und kostenpflichtiger Tarif). Im Pro-Modus findet kein Rückfall auf Free statt. Die Besucher-IP wird ausschließlich serverseitig übertragen. Bei Fehlern gilt sie als außerhalb.",
             "debugInfo": "Debug-Modus: Die API-Antwort (einschließlich IP-Adresse), Entfernung in km, Cache-Status und gewählter Zweig erscheinen für jeden Besucher in der Browser-Konsole. Nur zu Testzwecken einschalten; der API-Schlüssel wird nicht ausgegeben."
+        }
+    },
+    "apps": {
+        "sw-cms": {
+            "detail": {
+                "label": {
+                    "blockCategory": {
+                        "sec-elements": "SEC Elements"
+                    }
+                }
+            }
         }
     }
 }

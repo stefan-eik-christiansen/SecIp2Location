@@ -1,3 +1,4 @@
+import { createConfiguredSlot } from './cms-slot-defaults';
 import blockTemplate from './templates/sw-cms-block-sec-ip2location.html.twig';
 import previewTemplate from './templates/sw-cms-preview-sec-ip2location.html.twig';
 
@@ -33,7 +34,7 @@ Shopware.Component.register('sw-cms-preview-sec-ip2location', {
 Shopware.Service('cmsService').registerCmsBlock({
     name: 'sec-ip2location',
     label: 'sec-ip2location.cms.blockLabel',
-    category: 'text',
+    category: 'sec-elements',
     component: 'sw-cms-block-sec-ip2location',
     previewComponent: 'sw-cms-preview-sec-ip2location',
     defaultConfig: {
@@ -44,8 +45,8 @@ Shopware.Service('cmsService').registerCmsBlock({
         sizingMode: 'boxed',
     },
     slots: {
-        settings: 'sec-ip2location-settings',
-        inside: 'text',
-        outside: 'text',
+        settings: createConfiguredSlot('sec-ip2location-settings'),
+        inside: createConfiguredSlot('text'),
+        outside: createConfiguredSlot('text'),
     },
 });
