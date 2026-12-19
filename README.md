@@ -58,6 +58,22 @@ Der Mehrfachblock besitzt links 1–15 nummerierte Standorte (jeweils einen Sett
 
 Bei 15 Standorten werden intern bis zu 32 feste CMS-Slots registriert. Dadurch sind insbesondere im CMS-Editor mehr Strukturdaten vorhanden, auch wenn nur ein Standort aktiv ist. Für Shopware-6.6-Elementtypen mit komplexer kontextabhängiger Auflösung bleibt ein Integrationstest erforderlich. Der Inhalt wird erst mit aktivem Storefront-JavaScript geladen.
 
+## Anleitung in der Administration (ab 1.0.13)
+
+Unter **Einstellungen → Erweiterungen → IP2Location → Anleitung** steht die integrierte Anleitung unter der Route `/admin#/sec/ip2location/manual` zur Verfügung. Ein Rücklink führt zu den globalen Einstellungen. Der Dokumentationsinhalt liegt ausschließlich auf Deutsch in `docs/de-DE/manual.md`; bis zur Ergänzung weiterer Lokalisierungen erscheint er auch bei englischer Administrationssprache auf Deutsch. Navigation und Bedienelemente sind deutsch und englisch lokalisiert.
+
+Die Markdown-Datei ist die redaktionelle Quelle. Das Node.js-Skript `scripts/build-manual.mjs` erzeugt daraus `src/Resources/app/administration/src/sec-ip2location/manual-content.generated.js`, das bereits im Plugin-Paket enthalten ist. Damit ist beim Update **kein `npm install`** nötig. Nur nach Änderungen an der Anleitung im Quellcode wird vor dem Administration-Build ausgeführt:
+
+```bash
+npm install
+npm run build:manual
+npm run check:manual
+```
+
+Die `.mjs`-Dateiendung aktiviert die ES-Modul-Syntax des Build-Skripts unabhängig von der `package.json`. Auf eine globale Einstellung `"type": "module"` wird bewusst verzichtet, damit der Shopware-6.6-Administration-Build weiterhin bestehende JavaScript-Importpfade auflösen kann.
+
+Das Skript verwendet `markdown-it` ausschließlich während der Entwicklung, rendert kein rohes HTML aus Markdown und öffnet die enthaltenen Links mit `rel="noopener noreferrer"`. Es erfolgt kein externer Zugriff beim Öffnen der Administrationsanleitung. Die erzeugte JavaScript-Datei sollte nie manuell editiert werden. Sie muss bei Änderungen an der Markdown-Quelle neu generiert und eingecheckt werden. Der reguläre `bin/build-js.sh` führt `build:manual` **nicht** automatisch aus.
+
 ## Installation
 
 1. ZIP in `custom/plugins/` entpacken; das Verzeichnis muss `custom/plugins/SecIp2Location` heißen.

@@ -44,7 +44,10 @@
             "saveSuccess": "IP2Location settings saved.",
             "title": "IP2Location",
             "providerInfo": "Select Free (https://ipwho.is/, up to 1,000 requests/day/server IP) or Pro (https://ipwhois.pro/, requires a paid subscription and an API key). Pro does not fall back to Free. Visitor IP addresses are sent server-side only. Errors are treated as outside.",
-            "debugInfo": "Debug mode: The full API response (including visitor IP), distance in km, cache status and selected branch are visible in every visitor’s browser console. Enable for testing only; the API key is never shown."
+            "debugInfo": "Debug mode: The full API response (including visitor IP), distance in km, cache status and selected branch are visible in every visitor’s browser console. Enable for testing only; the API key is never shown.",
+            "manualButton": "Manual (German)",
+            "manualTitle": "IP2Location – Manual (German)",
+            "backToSettings": "Back to settings"
         }
     },
     "apps": {

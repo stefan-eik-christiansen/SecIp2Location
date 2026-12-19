@@ -1,0 +1,19 @@
+{% block sw_sec_ip2location_manual %}
+<sw-page class="sw-sec-ip2location-manual">
+    <template #smart-bar-header>
+        <h2>{{ $tc('sec-ip2location.module.manualTitle') }}</h2>
+    </template>
+    <template #smart-bar-actions>
+        <sw-button @click="openSettings">
+            {{ $tc('sec-ip2location.module.backToSettings') }}
+        </sw-button>
+    </template>
+    <template #content>
+        <sw-card-view>
+            <sw-card>
+                <article class="sw-sec-ip2location-manual__content" v-html="manualHtml"></article>
+            </sw-card>
+        </sw-card-view>
+    </template>
+</sw-page>
+{% endblock %}

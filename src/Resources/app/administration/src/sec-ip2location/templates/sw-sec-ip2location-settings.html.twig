@@ -4,6 +4,9 @@
         <h2>{{ $tc('sec-ip2location.module.title') }}</h2>
     </template>
     <template #smart-bar-actions>
+        <sw-button @click="openManual">
+            {{ $tc('sec-ip2location.module.manualButton') }}
+        </sw-button>
         <sw-button
             variant="primary"
             :is-loading="isSaving"

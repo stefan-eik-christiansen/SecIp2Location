@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.14] - 2026-12-19
+
+- Webpack-Buildfehler bei der Administration behoben: Die unnötige globale ES-Modul-Konfiguration in `package.json` entfernt, damit Shopwares vorhandene Importpfade wieder aufgelöst werden.
+- Markdown-Build über `scripts/build-manual.mjs` unverändert erhalten und Regressionstest für die Modulkonfiguration ergänzt.
+- Versionsangaben in der Anleitung und dem generierten HTML-Inhalt auf 1.0.14 aktualisiert.
+
+## [1.0.13] - 2026-12-19
+
+- Neue Administrationsseite `/admin#/sec/ip2location/manual` mit der deutschsprachigen Anleitung als gerendertem HTML ergänzt.
+- Schaltfläche „Anleitung“ in den globalen IP2Location-Einstellungen und Rücknavigation zur Einstellungsseite ergänzt.
+- `docs/de-DE/manual.md` als zentrale Markdown-Quelle und `scripts/build-manual.mjs` zum Erzeugen des eingebundenen HTML-Moduls hinzugefügt.
+- Deutsch- und englischsprachige Beschriftungen, Formatierung für die Anleitung und Regressionstests ergänzt.
+
 ## [1.0.12] - 2026-12-19
 
 - Pfeiltasten zum Verschieben bereits angelegter Standorte im CMS-Editor ergänzt; die nicht mögliche Richtung am Anfang beziehungsweise Ende ist deaktiviert.

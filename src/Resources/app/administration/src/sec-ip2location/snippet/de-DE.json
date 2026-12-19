@@ -44,7 +44,10 @@
             "saveSuccess": "Die IP2Location-Einstellungen wurden gespeichert.",
             "title": "IP2Location",
             "providerInfo": "Wähle Free (https://ipwho.is/, bis zu 1.000 Aufrufe pro Tag/Server-IP) oder Pro (https://ipwhois.pro/, eigener API-Schlüssel und kostenpflichtiger Tarif). Im Pro-Modus findet kein Rückfall auf Free statt. Die Besucher-IP wird ausschließlich serverseitig übertragen. Bei Fehlern gilt sie als außerhalb.",
-            "debugInfo": "Debug-Modus: Die API-Antwort (einschließlich IP-Adresse), Entfernung in km, Cache-Status und gewählter Zweig erscheinen für jeden Besucher in der Browser-Konsole. Nur zu Testzwecken einschalten; der API-Schlüssel wird nicht ausgegeben."
+            "debugInfo": "Debug-Modus: Die API-Antwort (einschließlich IP-Adresse), Entfernung in km, Cache-Status und gewählter Zweig erscheinen für jeden Besucher in der Browser-Konsole. Nur zu Testzwecken einschalten; der API-Schlüssel wird nicht ausgegeben.",
+            "manualButton": "Anleitung",
+            "manualTitle": "IP2Location – Anleitung",
+            "backToSettings": "Zurück zu den Einstellungen"
         }
     },
     "apps": {
