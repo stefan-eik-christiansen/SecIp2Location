@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.15] - 2026-12-22
+
+- Eigenen Override der CMS-Sidebar entfernt, der bei Kombination mit anderen Erweiterungen die Blockauswahl beeinträchtigen konnte.
+- Blockkategorie „SEC Elements“ wieder über die native dynamische Kategorieauswahl von Shopware 6.6 bereitgestellt; beide Geolocation-Blöcke und die Blöcke anderer Erweiterungen bleiben in derselben Kategorie verfügbar.
+- Nicht mehr benötigte Sidebar-Vorlage und CSS-Regeln entfernt; die CMS-Blockvorschauen und die normale Drag-and-drop-Auswahl bleiben bestehen.
+- README und Anleitung an die native Auswahl angepasst und Regressionstests zur Sidebar-Kompatibilität ergänzt.
+
 ## [1.0.14] - 2026-12-19
 
 - Webpack-Buildfehler bei der Administration behoben: Die unnötige globale ES-Modul-Konfiguration in `package.json` entfernt, damit Shopwares vorhandene Importpfade wieder aufgelöst werden.

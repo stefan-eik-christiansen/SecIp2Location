@@ -15,13 +15,11 @@ const elements = new Map([
     } }],
 ]);
 const registered = new Map();
-const overrides = new Map();
 const Shopware = {
     compatConfig: {},
     Mixin: { getByName() { return {}; } },
     Component: {
         register(name, config) { registered.set(name, config); },
-        override(name, config) { overrides.set(name, config); },
     },
     Utils: { object: { cloneDeep(value) { return structuredClone(value); } } },
     Store: { get() { return { currentLocale: 'de-DE' }; } },
@@ -116,27 +114,6 @@ test('inline controls exist for every location and no slot becomes unmounted', (
     assert.equal((template.match(/@click\.stop\.prevent="removeLocation\(/g) || []).length, 15);
     assert.match(template, /@click\.stop\.prevent="addLocation"/);
     assert.doesNotMatch(template, /\bv-if=/);
-});
-
-test('SEC tree includes other extensions registered in shared category', () => {
-    const sidebarScript = fs.readFileSync(path.join(base, 'sidebar.js'), 'utf8')
-        .replace(/^import .*;\s*$/gm, '')
-        .replace('template: sidebarTemplate,', 'template: "",');
-    vm.runInContext(sidebarScript, context);
-    const sidebar = overrides.get('sw-cms-sidebar');
-    const instance = {
-        cmsBlocks: {
-            ip: { name: 'ip', category: 'sec-elements', label: 'Geo' },
-            tabs: { name: 'tabs', category: 'sec-elements', label: 'Tabs' },
-            other: { name: 'other', category: 'text', label: 'Text' },
-        },
-        $tc(value) { return value; },
-    };
-    const blocks = sidebar.computed.secElementsBlocks.call(instance);
-    assert.deepEqual(Array.from(blocks, (block) => block.name), ['ip', 'tabs']);
-    const markup = fs.readFileSync(path.join(base, 'templates/sw-cms-sidebar-sec-elements.html.twig'), 'utf8');
-    assert.match(markup, /v-draggable=/);
-    assert.match(markup, /blockCategory\.value !== 'sec-elements'/);
 });
 
 test('moving up swaps location settings and complete CMS content without changing slot IDs', () => {

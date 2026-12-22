@@ -4,7 +4,7 @@ Geolokalisierung über die Besucher-IP für Shopware-6.6-Erlebniswelten: Zwei CM
 
 ## Beschreibung
 
-Der CMS-Block **Einzelne Geolocation** gehört zur gemeinsamen Kategorie **SEC Elements**. Die Kategorie verwendet wie andere SEC-CMS-Erweiterungen die technische Kennung `sec-elements`. Bereits registrierte Blöcke anderer Plugins bleiben darin enthalten; die Kategoriebezeichnung ist auch ohne weitere SEC-Erweiterung verfügbar.
+Der CMS-Block **Einzelne Geolocation** gehört zur gemeinsamen Kategorie **SEC Elements**. Die Kategorie verwendet wie andere SEC-CMS-Erweiterungen die technische Kennung `sec-elements`. Shopware 6.6 zeigt alle registrierten Blöcke dieser Kategorie im nativen Auswahlmenü an. Die Kategoriebezeichnung ist auch ohne weitere SEC-Erweiterung verfügbar.
 
 Der Block bietet drei feste Slots:
 
@@ -48,7 +48,7 @@ Der Mehrfachblock besitzt links 1–15 nummerierte Standorte (jeweils einen Sett
 
 **Standorte direkt im Editor verwalten (ab 1.0.11):** In der linken Spalte des Mehrfachblocks gibt es eine Schaltfläche „Standort hinzufügen“ und an jedem aktiven Standort „Standort entfernen“. Möglich sind mindestens einer und höchstens 15 Standorte. Wird ein Standort in der Mitte entfernt, werden die nachfolgenden Einstellungen und Inhalts-Slots aufgerückt und der letzte freigewordene Standort zurückgesetzt. Die bestehende Einstellung für die Standortanzahl bleibt ebenfalls verfügbar. Das Entfernen eines Standorts im Editor ist im Gegensatz zur bloßen Reduktion der Anzahl in den Einstellungen mit einem Löschen seiner gespeicherten Inhalte verbunden; vor dem Speichern kann die CMS-Änderung verworfen werden.
 
-**Blockauswahl (ab 1.0.11):** Im CMS-Menü „Blöcke hinzufügen“ erscheint „SEC Elements“ als aufklappbare Struktur. Darunter werden alle registrierten Blöcke der gemeinsamen technischen Kategorie `sec-elements` direkt als Drag-and-drop-Vorschauen angezeigt – auch Blöcke anderer installierter SEC-Erweiterungen. Die übrigen Shopware-Blockkategorien bleiben als reguläre Auswahl verfügbar. Blöcke werden wie gewohnt durch Ziehen in das Layout eingefügt.
+**Blockauswahl (ab 1.0.15):** Unter **Inhalte → Erlebniswelten → Blöcke hinzufügen** im vorhandenen Shopware-Kategoriefeld **„SEC Elements“** auswählen. Danach erscheinen die Vorschauen für **„Einzelne Geolocation“** und **„Mehrere Geolocations“** in der normalen Shopware-Blockliste und können per Drag-and-drop eingefügt werden. Die Kategorie `sec-elements` wird von Shopware 6.6 automatisch aus der Blockregistrierung ermittelt. Es wird keine CMS-Sidebar-Komponente überschrieben; Blöcke anderer Erweiterungen mit derselben Kategorie bleiben auswählbar. Der in Version 1.0.11 eingeführte separate aufklappbare Kategorienbaum entfällt zugunsten der kompatiblen nativen Auswahl.
 
 **Standortreihenfolge anpassen (ab 1.0.12):** In der Überschrift jedes aktiven Standorts stehen die Pfeiltasten **↑** und **↓**. Die Aufwärtstaste des ersten und die Abwärtstaste des letzten Standorts sind deaktiviert. Ein Klick vertauscht den Standort mit dem direkten Nachbarn einschließlich Koordinaten, Radius, Verhalten und zugehörigem CMS-Inhalt. Die Reihenfolge für „Erster Treffer“ ändert sich entsprechend. Die Standortanzahl, die technische Slot-ID und der gemeinsame Außenzweig bleiben unverändert. Änderungen werden mit der Erlebniswelt gespeichert.
 

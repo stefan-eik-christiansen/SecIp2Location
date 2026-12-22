@@ -56,8 +56,8 @@ test('the manual uses the plugin version and the admin UI labels are localized',
     const english = JSON.parse(load('src/Resources/app/administration/src/sec-ip2location/snippet/en-GB.json'));
     const html = generatedHtml();
 
-    assert.equal(composer.version, '1.0.14');
-    assert.match(html, /Version 1\.0\.14/);
+    assert.equal(composer.version, '1.0.15');
+    assert.match(html, /Version 1\.0\.15/);
 
     for (const key of ['manualButton', 'manualTitle', 'backToSettings']) {
         assert.ok(german['sec-ip2location'].module[key]);

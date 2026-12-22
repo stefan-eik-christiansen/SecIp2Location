@@ -1,6 +1,6 @@
 # SecIp2Location – Anleitung für Shopware 6.6
 
-**Version 1.0.14 · Stand: 19.12.2026**
+**Version 1.0.15 · Stand: 22.12.2026**
 
 Mit SecIp2Location kannst du Inhalte einer Erlebniswelt abhängig vom ungefähren Standort eines Shopbesuchers anzeigen. Du kannst einen einzelnen Standort oder bis zu 15 Filialen bzw. Verkaufsstellen in einem CMS-Block konfigurieren.
 
@@ -51,8 +51,8 @@ Die Koordinaten werden als Dezimalzahlen eingegeben und unterstützen bis zu **s
 ## 3. Einzelne Geolocation einrichten
 
 1. Öffne **Inhalte → Erlebniswelten** und bearbeite eine Erlebniswelt.
-2. Öffne **Blöcke hinzufügen → SEC Elements**. Die Kategorie erscheint als aufklappbarer Menüeintrag.
-3. Ziehe **„Einzelne Geolocation“** in die Erlebniswelt.
+2. Öffne **Blöcke hinzufügen** und wähle im Shopware-Kategoriefeld **„SEC Elements“**.
+3. Ziehe **„Einzelne Geolocation“** aus der angezeigten Blockliste in die Erlebniswelt.
 4. Klicke auf **„Einzelne Geolocation – Blockeinstellungen“** und öffne das Zahnrad zur Elementkonfiguration.
 5. Trage Breitengrad, Längengrad und **„Radius (Kilometer)“** ein.
 6. Lege für **„Innerhalb des Radius“** und **„Außerhalb des Radius / IP unbekannt“** jeweils fest, ob das ausgewählte CMS-Element angezeigt oder der gesamte Block nicht gerendert werden soll.
@@ -118,4 +118,4 @@ Optional kann eine **Platzhalterhöhe während des Ladens** eingestellt werden, 
 
 ---
 
-**Gültig für:** SecIp2Location 1.0.13 · Shopware 6.6.x
+**Gültig für:** SecIp2Location 1.0.15 · Shopware 6.6.x
