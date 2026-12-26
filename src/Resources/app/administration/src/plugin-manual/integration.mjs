@@ -1,4 +1,5 @@
 export function createPluginManual({ module, title, routePrefixName, parentRoute, privilege, hostComponent }, register, loadPage) {
+    if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(module)) throw Error('Invalid manual module name');
     const prefix = routePrefixName || module.split('-').join('.');
     const name = prefix + '.manual';
     const component = module + '-manual';
@@ -11,6 +12,7 @@ export function createPluginManual({ module, title, routePrefixName, parentRoute
     return {
         name,
         component,
+        tabsComponent: component + '-tabs',
         route: { component: hostComponent || module + '-index', path: 'manual', meta },
         canRead: acl => !privilege || acl.can(privilege),
         initialTab(route, acl) {

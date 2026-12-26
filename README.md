@@ -64,7 +64,7 @@ Bei 15 Standorten werden intern bis zu 32 feste CMS-Slots registriert. Dadurch s
 
 Unter **Einstellungen → Erweiterungen → IP2Location** öffnet der Reiter **Anleitung** das Handbuch. Beim Reiterwechsel bleiben ungespeicherte Werte erhalten. Speichere Änderungen vor dem Verlassen oder Neuladen der Seite. Direktlink zum Kapitel über API-Zugang und Sperre: `/admin#/sec/ip2location/manual?chapter=api-status`.
 
-Die Sprachwahl im Inhaltsverzeichnis folgt zunächst der Administration. Deutsch ist die Rückfallsprache. Die Quellen liegen unter `docs/`. Die eingebettete Referenzimplementierung 0.1.6 verwendet die Spezifikation 0.1.0.
+Die Sprachwahl im Inhaltsverzeichnis folgt zunächst der Administration. Deutsch ist die Rückfallsprache. Die Quellen liegen unter `docs/`. Die eingebettete Referenzimplementierung 0.1.7 verwendet die Spezifikation 0.1.0.
 
 Nach Änderungen an Markdown oder Manifest vor dem Shopware-Build im Plugin-Verzeichnis ausführen. Die generierten Module zusammen mit den Quellen versionieren.
 

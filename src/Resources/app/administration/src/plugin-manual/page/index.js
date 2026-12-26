@@ -1,3 +1,4 @@
+import metadata from '../version.json';
 import template from './template.html.twig';
 import './style.scss';
 import { defaultLocale, fallbackLocales, catalog, loaders } from '../generated/index.generated.js';
@@ -11,6 +12,7 @@ export default function createPage({ key }) {
         data() {
             return {
                 labels: key,
+                version: metadata.version,
                 failed: false,
                 notice: false,
                 expanded: !window.matchMedia('(max-width: 760px)').matches,
@@ -74,12 +76,12 @@ export default function createPage({ key }) {
                     if (entry && entry !== this.entry) this.notice = true;
                     const content = documents[this.entry];
                     this.headings = content.headings;
-                    this.html = content.html;
+                    this.html = content.html.replace(/(<(?:h[1-6] id|a href)="[#]?)spm-/g, '$1' + key + '-heading-');
                     const anchor = row?.anchor || (!chapter && !this.notice && section) || '';
                     await this.$nextTick();
                     if (request !== this.requestId) return;
                     const article = this.$refs.article;
-                    const heading = Array.from(article.querySelectorAll('[id]')).find(el => el.id === 'spm-' + anchor);
+                    const heading = Array.from(article.querySelectorAll('[id]')).find(el => el.id === key + '-heading-' + anchor);
                     if (anchor && !heading) this.notice = true;
                     const pane = this.$refs.pane;
                     pane.scrollTop = heading ? heading.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop : 0;
@@ -102,8 +104,14 @@ export default function createPage({ key }) {
             },
             go(item) {
                 if (window.matchMedia('(max-width: 760px)').matches) this.expanded = false;
-                const query = item.id ? { chapter: item.id } : { document: item.entry, section: item.anchor || undefined };
-                const target = { name: this.$route.name, query };
+                const query = { ...this.$route.query };
+                for (const key of ['chapter', 'document', 'section']) delete query[key];
+                if (item.id) query.chapter = item.id;
+                else {
+                    query.document = item.entry;
+                    if (item.anchor) query.section = item.anchor;
+                }
+                const target = { name: this.$route.name, params: this.$route.params, query };
                 if (this.$router.resolve(target).fullPath === this.$route.fullPath) {
                     this.load();
                 } else {
@@ -126,7 +134,7 @@ export default function createPage({ key }) {
                 const elements = new Map(Array.from(this.$refs.article.querySelectorAll('[id]'), el => [el.id, el]));
                 this.items.forEach((item, index) => {
                     if (item.entry !== this.entry || item.locale !== this.actual) return;
-                    const el = item.anchor ? elements.get('spm-' + item.anchor) : this.$refs.article;
+                    const el = item.anchor ? elements.get(key + '-heading-' + item.anchor) : this.$refs.article;
                     const y = el?.getBoundingClientRect().top;
                     if (y <= top && y >= nearest) {
                         active = index;

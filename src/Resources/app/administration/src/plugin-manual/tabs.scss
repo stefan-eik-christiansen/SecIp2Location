@@ -1,23 +1,23 @@
-.spm-page .spm-workspace {
+[data-spm-tabs="0.1.7"].spm-workspace {
     display: flex;
     flex-direction: column;
     height: 100%;
     min-height: 0;
 }
 
-.spm-page .spm-panel {
+[data-spm-tabs="0.1.7"] > .spm-panel {
     flex: 1;
     min-height: 0;
     overflow: auto;
 }
 
-.spm-page .spm-workspace > .mt-tabs {
+[data-spm-tabs="0.1.7"].spm-workspace > .mt-tabs {
     margin-left: min(0px, calc(var(--spm-start, 16px) - 16px));
     padding-left: max(0px, calc(var(--spm-start, 16px) - 16px));
 }
 
 @media (max-width: 500px) {
-    .sw-page.spm-page .smart-bar__content {
+    .sw-page:has([data-spm-tabs="0.1.7"]) .smart-bar__content {
         grid-column: head-start / smart-bar-end;
     }
 }

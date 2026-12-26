@@ -1,3 +1,4 @@
+import { createTabs } from './tabs.js';
 import de from './snippets/de-DE.json';
 import en from './snippets/en-GB.json';
 import { createPluginManual as configure } from './integration.mjs';
@@ -7,7 +8,7 @@ export function createPluginManual(options) {
     Shopware.Locale.extend('de-DE', { [key]: de });
     Shopware.Locale.extend('en-GB', { [key]: en });
 
-    return configure(
+    const manual = configure(
         options,
         (name, factory) => Shopware.Component.register(name, factory),
         async settings => {
@@ -22,4 +23,8 @@ export function createPluginManual(options) {
             }
         },
     );
+    if (options.tabs !== false) {
+        Shopware.Component.register(manual.tabsComponent, createTabs(manual));
+    }
+    return manual;
 }

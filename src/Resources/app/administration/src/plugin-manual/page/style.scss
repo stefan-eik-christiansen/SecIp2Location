@@ -1,4 +1,4 @@
-.spm-page .spm-content {
+[data-spm-version="0.1.7"].spm-content {
     background: #fff;
     --spm-toc-width: clamp(280px, 30%, 340px);
     display: flex;
@@ -9,23 +9,23 @@
     overflow-wrap: anywhere;
 }
 
-.spm-page .spm-toolbar {
+[data-spm-version="0.1.7"] .spm-toolbar {
     align-items: stretch;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
 }
 
-.spm-page .spm-language {
+[data-spm-version="0.1.7"] .spm-language {
     padding: 0 4px 12px 12px;
 }
 
-.spm-page .spm-toolbar > .spm-language {
+[data-spm-version="0.1.7"] .spm-toolbar > .spm-language {
     margin-right: auto;
     padding: 12px var(--spm-start, 16px);
 }
 
-.spm-page .spm-toc-header {
+[data-spm-version="0.1.7"] .spm-toc-header {
     align-items: center;
     display: flex;
     flex: 0 0 var(--spm-toc-width);
@@ -36,19 +36,19 @@
     padding: 12px 16px 12px 25px;
 }
 
-.spm-page .spm-toc-header.spm-expanded {
+[data-spm-version="0.1.7"] .spm-toc-header.spm-expanded {
     background: #f9fafb;
     box-shadow: inset 1px 0 #d1d9e0;
 }
 
-.spm-page .spm-toc-header h3 {
+[data-spm-version="0.1.7"] .spm-toc-header h3 {
     font-size: 15px;
     font-weight: 600;
     margin: 0;
 }
 
-.spm-page .spm-language select,
-.spm-page .spm-content button {
+[data-spm-version="0.1.7"] .spm-language select,
+[data-spm-version="0.1.7"].spm-content button {
     background: transparent;
     border: 1px solid #aeb8c2;
     border-radius: 4px;
@@ -59,23 +59,23 @@
     padding: 6px 12px;
 }
 
-.spm-page .spm-language select {
+[data-spm-version="0.1.7"] .spm-language select {
     background: #fff;
     box-sizing: border-box;
     width: 100%;
 }
 
-.spm-page .spm-content .spm-toggle {
+[data-spm-version="0.1.7"].spm-content .spm-toggle {
     border: 0;
     color: #005b99;
     padding: 6px 0;
 }
 
-.spm-page .spm-toggle:hover {
+[data-spm-version="0.1.7"] .spm-toggle:hover {
     text-decoration: underline;
 }
 
-.spm-page .spm-layout {
+[data-spm-version="0.1.7"] .spm-layout {
     direction: ltr;
     display: flex;
     flex: 1;
@@ -83,44 +83,44 @@
     position: relative;
 }
 
-.spm-page .spm-pane {
+[data-spm-version="0.1.7"] .spm-pane {
     flex: 1;
     min-width: 0;
     overflow: auto;
     padding: 0 20px 24px;
 }
 
-.spm-page .spm-pane article,
-.spm-page .spm-sequence {
+[data-spm-version="0.1.7"] .spm-pane article,
+[data-spm-version="0.1.7"] .spm-sequence {
     margin: 0 auto;
     max-width: 76ch;
 }
 
-.spm-page .spm-has-toc .spm-pane {
+[data-spm-version="0.1.7"].spm-has-toc .spm-pane {
     --spm-inset: max(20px, calc((100% - var(--spm-toc-width) - 76ch) / 2));
     padding-inline: var(--spm-inset);
 }
 
-.spm-page .spm-has-toc .spm-pane article,
-.spm-page .spm-has-toc .spm-sequence {
+[data-spm-version="0.1.7"].spm-has-toc .spm-pane article,
+[data-spm-version="0.1.7"].spm-has-toc .spm-sequence {
     margin: 0;
     max-width: none;
 }
 
-.spm-page .spm-pane article > * + * {
+[data-spm-version="0.1.7"] .spm-pane article > * + * {
     margin-top: 1em;
 }
 
-.spm-page .spm-pane article :is(ul, ol) {
+[data-spm-version="0.1.7"] .spm-pane article :is(ul, ol) {
     padding-inline-start: 1.5em;
 }
 
-.spm-page .spm-content :is(code, pre) {
+[data-spm-version="0.1.7"].spm-content :is(code, pre) {
     direction: ltr;
     unicode-bidi: isolate;
 }
 
-.spm-page .spm-toc {
+[data-spm-version="0.1.7"] .spm-toc {
     background: #f9fafb;
     border-left: 1px solid #d1d9e0;
     flex: 0 0 var(--spm-toc-width);
@@ -128,24 +128,24 @@
     padding: 0 12px 12px;
 }
 
-.spm-page .spm-toc button {
+[data-spm-version="0.1.7"] .spm-toc button {
     border: 0;
     display: block;
     text-align: left;
     width: 100%;
 }
 
-.spm-page .spm-toc button:hover,
-.spm-page .spm-toc button[aria-current] {
+[data-spm-version="0.1.7"] .spm-toc button:hover,
+[data-spm-version="0.1.7"] .spm-toc button[aria-current] {
     background: #e6f4ff;
     color: #005b99;
 }
 
-.spm-page .spm-toc button[aria-current] {
+[data-spm-version="0.1.7"] .spm-toc button[aria-current] {
     font-weight: 700;
 }
 
-.spm-page .spm-sequence {
+[data-spm-version="0.1.7"] .spm-sequence {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -155,15 +155,15 @@
 }
 
 @media (max-width: 760px) {
-    .spm-page .spm-has-toc .spm-pane {
+    [data-spm-version="0.1.7"].spm-has-toc .spm-pane {
         padding-inline: 20px;
     }
 
-    .spm-page .spm-toc-header {
+    [data-spm-version="0.1.7"] .spm-toc-header {
         flex-basis: min(90%, 320px);
     }
 
-    .spm-page .spm-toc {
+    [data-spm-version="0.1.7"] .spm-toc {
         bottom: 0;
         position: absolute;
         right: 0;

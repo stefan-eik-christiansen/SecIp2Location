@@ -1,7 +1,7 @@
 {% block sw_sec_ip2location_settings %}
-<sw-page class="sw-sec-ip2location-settings spm-page">
+<sw-page class="sw-sec-ip2location-settings">
     <template #smart-bar-header>
-        <h2 ref="title">{{ $tc('sec-ip2location.module.title') }}</h2>
+        <h2>{{ $tc('sec-ip2location.module.title') }}</h2>
     </template>
     <template #smart-bar-actions>
         <sw-button
@@ -15,15 +15,8 @@
         </sw-button>
     </template>
     <template #content>
-        <div ref="workspace" class="spm-workspace">
-            <mt-tabs
-                position-identifier="sec-ip2location-tabs"
-                :items="tabs"
-                :default-item="activeTab"
-                @new-item-active="selectTab"
-            />
-            <div v-show="activeTab === 'settings'" class="spm-panel" role="tabpanel"
-                 :aria-label="$tc('sec-ip2location-manual.settings')">
+        <sec-ip2location-manual-tabs @tab-change="activeTab = $event">
+            <template #settings>
                 <sw-card-view>
                     <sw-system-config ref="systemConfig" domain="SecIp2Location.config" />
                     <sw-card :title="$tc('sec-ip2location.module.statusTitle')" :is-loading="isStatusLoading">
@@ -86,12 +79,8 @@
                         </p>
                     </sw-card>
                 </sw-card-view>
-            </div>
-            <div v-if="manualLoaded && canReadManual" v-show="activeTab === 'manual'"
-                 class="spm-panel" role="tabpanel" :aria-label="$tc('sec-ip2location-manual.action')">
-                <sec-ip2location-manual />
-            </div>
-        </div>
+            </template>
+        </sec-ip2location-manual-tabs>
     </template>
 </sw-page>
 {% endblock %}

@@ -23,9 +23,12 @@ test('administration and manifest use the same direct route and host', async () 
 
 test('native tabs keep settings mounted and defer the manual', () => {
     const template = read(host + 'templates/sw-sec-ip2location-settings.html.twig');
-    assert.match(template, /<mt-tabs/);
-    assert.match(template, /v-show="activeTab === 'settings'"[\s\S]*<sw-system-config/);
-    assert.match(template, /v-if="manualLoaded && canReadManual"/);
+    const tabs = read(manual + 'tabs.html.twig');
+    assert.match(template, /<sec-ip2location-manual-tabs @tab-change="activeTab = \$event"/);
+    assert.match(template, /<template #settings>[\s\S]*<sw-system-config/);
+    assert.match(tabs, /<mt-tabs/);
+    assert.match(tabs, /v-show="activeTab === 'settings'"[\s\S]*<slot name="settings"/);
+    assert.match(tabs, /v-if="manualLoaded && canReadManual"/);
     assert.match(read(manual + 'index.js'), /import\('\.\/page\/index.js'\)/);
     assert.match(read(host + 'module/index.js'), /systemConfig.saveAll\(\)/);
 });

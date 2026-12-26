@@ -10,7 +10,7 @@ Install and activate SecIp2Location in a Shopware 6.6.x development shop. Build 
 
 Open **Settings → Extensions → IP2Location → Manual**. Unsaved fields survive tab changes. Save before leaving or reloading the page. Open `/admin#/sec/ip2location/manual?chapter=api-status` for API limits and local locks. The server uses `de.ipapi.is` with an optional key. See the [provider agreement](https://ipapi.is/dpa.html) and check consent settings before deployment.
 
-Choose a language in the table of contents. Automatic selection follows the Administration language with German as the fallback. The extension embeds reference implementation 0.1.6 for specification 0.1.0.
+Choose a language in the table of contents. Automatic selection follows the Administration language with German as the fallback. The extension embeds reference implementation 0.1.7 for specification 0.1.0.
 
 After editing Markdown or the manifest, run these commands from the plugin root before building the Administration. Commit the generated modules with the sources.
 

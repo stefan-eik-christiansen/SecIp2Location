@@ -1,0 +1,16 @@
+<div ref="workspace" class="spm-workspace" :data-spm-tabs="version">
+    <mt-tabs
+        :position-identifier="component + '-tabs'"
+        :items="tabs"
+        :default-item="activeTab"
+        @new-item-active="selectTab"
+    />
+    <div v-show="activeTab === 'settings'" class="spm-panel" role="tabpanel"
+         :aria-label="$tc(component + '.settings')">
+        <slot name="settings" />
+    </div>
+    <div v-if="manualLoaded && canReadManual" v-show="activeTab === 'manual'"
+         class="spm-panel" role="tabpanel" :aria-label="$tc(component + '.action')">
+        <component :is="component" />
+    </div>
+</div>

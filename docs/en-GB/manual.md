@@ -1,6 +1,6 @@
 # SecIp2Location for Shopware 6.6
 
-**Version 1.1.1 · 26 December 2026**
+**Version 1.1.2 · 26 December 2026**
 
 Show different Shopping Experience content based on a visitor’s approximate location. Use one location or set up to 15 branches in one block.
 

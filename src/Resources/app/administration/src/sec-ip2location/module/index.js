@@ -1,5 +1,4 @@
 import template from '../templates/sw-sec-ip2location-settings.html.twig';
-import './tabs.scss';
 import { createPluginManual } from '../../plugin-manual/index.js';
 
 const manual = createPluginManual({
@@ -15,7 +14,6 @@ Shopware.Component.register('sw-sec-ip2location-settings', {
     data() {
         return {
             activeTab: 'settings',
-            manualLoaded: false,
             isSaving: false,
             isResetting: false,
             isStatusLoading: false,
@@ -23,16 +21,6 @@ Shopware.Component.register('sw-sec-ip2location-settings', {
         };
     },
     computed: {
-        canReadManual() {
-            return manual.canRead(this.acl);
-        },
-        tabs() {
-            const items = [{ name: 'settings', label: this.$tc('sec-ip2location-manual.settings') }];
-            if (this.canReadManual) {
-                items.push({ name: 'manual', label: this.$tc('sec-ip2location-manual.action') });
-            }
-            return items;
-        },
         canResetApiStatus() {
             return this.acl.can('system_config:update');
         },
@@ -48,33 +36,9 @@ Shopware.Component.register('sw-sec-ip2location-settings', {
         },
     },
     created() {
-        this.selectTab(manual.initialTab(this.$route, this.acl));
         this.loadApiStatus();
     },
-    mounted() {
-        const { title, workspace } = this.$refs;
-        const align = () => {
-            const offset = title.getBoundingClientRect().left - workspace.getBoundingClientRect().left;
-            workspace.style.setProperty('--spm-start', Math.max(0, offset) + 'px');
-        };
-        align();
-        this.spmObserver = new ResizeObserver(align);
-        this.spmObserver.observe(workspace);
-        this.spmObserver.observe(title);
-        this.spmObserver.observe(title.parentElement.parentElement);
-    },
-    beforeUnmount() {
-        this.spmObserver?.disconnect();
-    },
     methods: {
-        selectTab(name) {
-            if (name === 'manual' && this.canReadManual) {
-                this.manualLoaded = true;
-                this.activeTab = 'manual';
-            } else {
-                this.activeTab = 'settings';
-            }
-        },
         async loadApiStatus() {
             this.isStatusLoading = true;
             try {

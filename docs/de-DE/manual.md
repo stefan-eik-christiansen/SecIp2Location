@@ -1,6 +1,6 @@
 # SecIp2Location – Anleitung für Shopware 6.6
 
-**Version 1.1.1 · Stand: 26.12.2026**
+**Version 1.1.2 · Stand: 26.12.2026**
 
 Mit SecIp2Location kannst du Inhalte einer Erlebniswelt abhängig vom ungefähren Standort eines Shopbesuchers anzeigen. Du kannst einen einzelnen Standort oder bis zu 15 Filialen bzw. Verkaufsstellen in einem CMS-Block konfigurieren.
 
@@ -135,4 +135,4 @@ Optional kann eine **Platzhalterhöhe während des Ladens** eingestellt werden, 
 
 ---
 
-**Gültig für:** SecIp2Location 1.1.1 · Shopware 6.6.x
+**Gültig für:** SecIp2Location 1.1.2 · Shopware 6.6.x

@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.2] - 2026-12-26
+
+- Native Reiter und Ausrichtung in die gemeinsame Anleitungskomponente verschoben. Modulbezogene IDs, versionsgebundene Styles und Versionsdaten ergänzt.
+
 ## [1.1.1] - 2026-12-26
 
 - Zweisprachige Anleitung über native Reiter in die IP2Location-Einstellungen integriert.
