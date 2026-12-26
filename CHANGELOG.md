@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1] - 2026-12-26
+
+- Zweisprachige Anleitung über native Reiter in die IP2Location-Einstellungen integriert.
+- Ungespeicherte Eingaben beim Reiterwechsel erhalten und die bisherige Direktadresse beibehalten.
+- Gemeinsame Kapitel-IDs für Deutsch und Englisch einschließlich API-Zugang und Sperre ergänzt.
+- Tests für gemeinsame Einstellungsseite, Sprachwechsel und ipapi.is-Hinweise angepasst.
+
 ## [1.1.0] - 2026-12-26
 
 - Geolocation-Anbieter vollständig auf ipapi.is mit festem deutschem Endpunkt `de.ipapi.is` umgestellt; API-Schlüssel optional, anonyme Nutzung ohne Konto möglich.

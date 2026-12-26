@@ -1,0 +1,56 @@
+<div class="spm-content" :class="{ 'spm-has-toc': items.length }">
+    <div class="spm-toolbar">
+        <div class="spm-language" v-if="!items.length && languages.length > 1">
+            <select v-model="selection" :aria-label="$tc(labels + '.language')">
+                <option value="">{{ $tc(labels + '.automatic') }}</option>
+                <option v-for="item in languages" :key="item.code" :value="item.code" :lang="item.code" :dir="direction(item.code)">
+                    {{ item.name }}
+                </option>
+            </select>
+        </div>
+        <div v-if="items.length" class="spm-toc-header" :class="{ 'spm-expanded': expanded }">
+            <h3 id="spm-toc-title">{{ $tc(labels + '.contents') }}</h3>
+            <button type="button" class="spm-toggle"
+                    :aria-expanded="expanded ? 'true' : 'false'" aria-controls="spm-toc"
+                    @click="toggleContents">
+                {{ $tc(labels + (expanded ? '.hide' : '.show')) }}
+            </button>
+        </div>
+    </div>
+    <div class="spm-layout">
+        <div ref="pane" class="spm-pane" tabindex="0" @scroll.passive="track">
+            <p v-if="notice" role="status">{{ $tc(labels + '.missing') }}</p>
+            <p v-if="failed" role="alert">{{ $tc(labels + '.error') }}</p>
+            <p v-else-if="!html" role="status">{{ $tc(labels + '.loading') }}</p>
+            <article v-else ref="article" tabindex="-1" :lang="actual" :dir="direction(actual)"
+                     @click="follow" v-html="html"></article>
+            <div v-if="html && items.length" class="spm-sequence">
+                <button v-if="current > 0" type="button" @click="go(items[current - 1])">
+                    ← {{ items[current - 1].title }}
+                </button>
+                <button v-if="current + 1 < items.length" type="button" @click="go(items[current + 1])">
+                    {{ items[current + 1].title }} →
+                </button>
+            </div>
+        </div>
+        <nav v-if="items.length" v-show="expanded" id="spm-toc" class="spm-toc"
+             aria-labelledby="spm-toc-title">
+            <div class="spm-language" v-if="languages.length > 1">
+                <select v-model="selection" :aria-label="$tc(labels + '.language')">
+                    <option value="">{{ $tc(labels + '.automatic') }}</option>
+                    <option v-for="item in languages" :key="item.code" :value="item.code" :lang="item.code" :dir="direction(item.code)">
+                        {{ item.name }}
+                    </option>
+                </select>
+            </div>
+            <template v-for="(item, index) in items" :key="item.id || item.anchor">
+                <strong v-if="item.supplement && !items[index - 1]?.supplement">{{ $tc(labels + '.extra') }}</strong>
+                <button type="button" :aria-current="index === current ? 'location' : undefined"
+                        :style="{ paddingLeft: (12 + item.depth * 16) + 'px' }" @click="go(item)">
+                    <bdi :lang="item.locale">{{ item.title }}</bdi>
+                    <small v-if="item.locale !== requested"> ({{ item.locale }})</small>
+                </button>
+            </template>
+        </nav>
+    </div>
+</div>

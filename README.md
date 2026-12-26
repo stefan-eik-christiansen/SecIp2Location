@@ -60,21 +60,20 @@ Der Mehrfachblock besitzt links 1–15 nummerierte Standorte (jeweils einen Sett
 
 Bei 15 Standorten werden intern bis zu 32 feste CMS-Slots registriert. Dadurch sind insbesondere im CMS-Editor mehr Strukturdaten vorhanden, auch wenn nur ein Standort aktiv ist. Für Shopware-6.6-Elementtypen mit komplexer kontextabhängiger Auflösung bleibt ein Integrationstest erforderlich. Der Inhalt wird erst mit aktivem Storefront-JavaScript geladen.
 
-## Anleitung in der Administration (ab 1.0.13)
+## Anleitung in der Administration
 
-Unter **Einstellungen → Erweiterungen → IP2Location → Anleitung** steht die integrierte Anleitung unter der Route `/admin#/sec/ip2location/manual` zur Verfügung. Ein Rücklink führt zu den globalen Einstellungen. Der Dokumentationsinhalt liegt ausschließlich auf Deutsch in `docs/de-DE/manual.md`; bis zur Ergänzung weiterer Lokalisierungen erscheint er auch bei englischer Administrationssprache auf Deutsch. Navigation und Bedienelemente sind deutsch und englisch lokalisiert.
+Unter **Einstellungen → Erweiterungen → IP2Location** öffnet der Reiter **Anleitung** das Handbuch. Beim Reiterwechsel bleiben ungespeicherte Werte erhalten. Speichere Änderungen vor dem Verlassen oder Neuladen der Seite. Direktlink zum Kapitel über API-Zugang und Sperre: `/admin#/sec/ip2location/manual?chapter=api-status`.
 
-Die Markdown-Datei ist die redaktionelle Quelle. Das Node.js-Skript `scripts/build-manual.mjs` erzeugt daraus `src/Resources/app/administration/src/sec-ip2location/manual-content.generated.js`, das bereits im Plugin-Paket enthalten ist. Damit ist beim Update **kein `npm install`** nötig. Nur nach Änderungen an der Anleitung im Quellcode wird vor dem Administration-Build ausgeführt:
+Die Sprachwahl im Inhaltsverzeichnis folgt zunächst der Administration. Deutsch ist die Rückfallsprache. Die Quellen liegen unter `docs/`. Die eingebettete Referenzimplementierung 0.1.6 verwendet die Spezifikation 0.1.0.
+
+Nach Änderungen an Markdown oder Manifest vor dem Shopware-Build im Plugin-Verzeichnis ausführen. Die generierten Module zusammen mit den Quellen versionieren.
 
 ```bash
-npm install
-npm run build:manual
-npm run check:manual
+npm ci --include=dev --ignore-scripts &&
+npm run build:manual &&
+npm run check:manual &&
+npm test
 ```
-
-Die `.mjs`-Dateiendung aktiviert die ES-Modul-Syntax des Build-Skripts unabhängig von der `package.json`. Auf eine globale Einstellung `"type": "module"` wird bewusst verzichtet, damit der Shopware-6.6-Administration-Build weiterhin bestehende JavaScript-Importpfade auflösen kann.
-
-Das Skript verwendet `markdown-it` ausschließlich während der Entwicklung, rendert kein rohes HTML aus Markdown und öffnet die enthaltenen Links mit `rel="noopener noreferrer"`. Es erfolgt kein externer Zugriff beim Öffnen der Administrationsanleitung. Die erzeugte JavaScript-Datei sollte nie manuell editiert werden. Sie muss bei Änderungen an der Markdown-Quelle neu generiert und eingecheckt werden. Der reguläre `bin/build-js.sh` führt `build:manual` **nicht** automatisch aus.
 
 ## API-Sperren, Quoten und gleichzeitige Anfragen (ab 1.1.0)
 
@@ -123,7 +122,7 @@ Zusätzliche Integrationstests in einer Shopware-6.6-Installation sind weiterhin
 
 Die isolierten Regressionstests prüfen die CMS-Standortverwaltung, die ipapi.is-Antwortverarbeitung, die zentrale Sperr- und Kontingentverwaltung, differenzierte Fehler-Cache-Zeiten, API-Statusrechte, die datensparsame Debug-Ausgabe und die Modulanmeldung. Die PHP-Routentests verwenden einen simulierten Routing-Konfigurator; die tatsächliche Registrierung muss zusätzlich in Shopware geprüft werden.
 
-Für das Release-Paket 1.1.0 sind 30 JavaScript-Tests und 144 einzelne PHP-Prüfungen in fünf Testskripten erfolgreich durchgelaufen (PHP 8.5.13 in einer isolierten WebAssembly-Laufzeit). Die PHP- und JavaScript-Syntax, die XML- und JSON-Strukturen und der aktuelle Stand der generierten Anleitung wurden ebenfalls geprüft.
+Für Version 1.1.1 sind 31 JavaScript-Tests und 144 PHP-Prüfungen unter PHP 8.4.28 erfolgreich durchgelaufen.
 
 In der Shopware-6.6-Entwicklungsinstallation wurden die drei Plugin-Routen mit `debug:router`, die GET-Statusroute mit `router:match` und der API-Controller mit `debug:container` geprüft. Nach Cache-Leerung und Neustart des Webservers wurden die erweiterte Administrationsseite und die Storefront-Geolocation mit Debug-Modus durch den Entwickler im Browser erfolgreich gegengeprüft.
 

@@ -1,0 +1,13 @@
+{
+    "action": "Anleitung",
+    "loading": "Anleitung wird geladen …",
+    "error": "Die Anleitung konnte nicht geladen werden.",
+    "language": "Sprache",
+    "automatic": "Sprache automatisch",
+    "contents": "Inhaltsverzeichnis",
+    "extra": "Ergänzungen",
+    "missing": "Ziel nicht gefunden. Die Anleitung beginnt am Dokumentanfang.",
+    "settings": "Einstellungen",
+    "hide": "Ausblenden",
+    "show": "Einblenden"
+}

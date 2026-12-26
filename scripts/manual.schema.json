@@ -1,0 +1,221 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://stefan-eik-christiansen.github.io/ShopwarePluginManualSpecification/schema/0.1.0/manual.schema.json",
+    "title": "Documentation Standard for Shopware Extensions 0.1.0 \u2014 Independent Draft",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string",
+            "format": "uri"
+        },
+        "specificationVersion": {
+            "const": "0.1.0"
+        },
+        "defaultLocale": {
+            "$ref": "#/$defs/locale"
+        },
+        "manuals": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+                "$ref": "#/$defs/locale"
+            },
+            "additionalProperties": {
+                "$ref": "#/$defs/manual"
+            }
+        },
+        "administration": {
+            "$ref": "#/$defs/administration"
+        },
+        "links": {
+            "$ref": "#/$defs/links"
+        },
+        "fallbackLocales": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+                "$ref": "#/$defs/locale"
+            }
+        }
+    },
+    "required": [
+        "specificationVersion",
+        "defaultLocale",
+        "manuals"
+    ],
+    "patternProperties": {
+        "^x-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$": true
+    },
+    "additionalProperties": false,
+    "$defs": {
+        "text": {
+            "type": "string",
+            "pattern": "\\S"
+        },
+        "locale": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?$"
+        },
+        "entry": {
+            "type": "string",
+            "pattern": "^(?!/|[A-Za-z][A-Za-z0-9+.-]*:|(?:\\.\\./))[^\\\\?#\\x00-\\x1f]+$",
+            "allOf": [
+                {
+                    "$ref": "#/$defs/text"
+                },
+                {
+                    "pattern": "\\.md$"
+                }
+            ]
+        },
+        "https": {
+            "type": "string",
+            "pattern": "^[Hh][Tt][Tt][Pp][Ss]://[^/?#\\s]+",
+            "format": "uri"
+        },
+        "chapter": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                },
+                "title": {
+                    "$ref": "#/$defs/text"
+                },
+                "entry": {
+                    "$ref": "#/$defs/entry"
+                },
+                "anchor": {
+                    "type": "string",
+                    "pattern": "^[^#]",
+                    "allOf": [
+                        {
+                            "$ref": "#/$defs/text"
+                        }
+                    ]
+                },
+                "children": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/chapter"
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "title",
+                "entry"
+            ],
+            "patternProperties": {
+                "^x-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$": true
+            },
+            "additionalProperties": false
+        },
+        "manual": {
+            "type": "object",
+            "properties": {
+                "entry": {
+                    "$ref": "#/$defs/entry"
+                },
+                "title": {
+                    "$ref": "#/$defs/text"
+                },
+                "description": {
+                    "$ref": "#/$defs/text"
+                },
+                "keywords": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/text"
+                    },
+                    "uniqueItems": true
+                },
+                "chapters": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/chapter"
+                    }
+                }
+            },
+            "required": [
+                "entry"
+            ],
+            "patternProperties": {
+                "^x-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$": true
+            },
+            "additionalProperties": false
+        },
+        "administration": {
+            "type": "object",
+            "properties": {
+                "route": {
+                    "type": "string",
+                    "pattern": "^[^/\\\\?#\\s]+$",
+                    "allOf": [
+                        {
+                            "not": {
+                                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:"
+                            }
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "route"
+            ],
+            "patternProperties": {
+                "^x-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$": true
+            },
+            "additionalProperties": false
+        },
+        "links": {
+            "type": "object",
+            "properties": {
+                "documentation": {
+                    "$ref": "#/$defs/https"
+                },
+                "support": {
+                    "$ref": "#/$defs/https"
+                },
+                "repository": {
+                    "$ref": "#/$defs/https"
+                }
+            },
+            "patternProperties": {
+                "^x-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$": true
+            },
+            "additionalProperties": false,
+            "anyOf": [
+                {
+                    "required": [
+                        "documentation"
+                    ],
+                    "properties": {
+                        "documentation": true
+                    }
+                },
+                {
+                    "required": [
+                        "support"
+                    ],
+                    "properties": {
+                        "support": true
+                    }
+                },
+                {
+                    "required": [
+                        "repository"
+                    ],
+                    "properties": {
+                        "repository": true
+                    }
+                }
+            ]
+        }
+    }
+}

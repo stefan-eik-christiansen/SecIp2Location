@@ -2,57 +2,73 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+const admin = 'src/Resources/app/administration/src/';
+const host = admin + 'sec-ip2location/';
+const manual = admin + 'plugin-manual/';
+const manifest = JSON.parse(read('docs/manual.json'));
 
-const pluginRoot = path.resolve(__dirname, '..');
-const adminRoot = path.join(pluginRoot, 'src/Resources/app/administration/src/sec-ip2location');
+test('administration and manifest use the same direct route and host', async () => {
+    const { createPluginManual } = await import('../' + manual + 'integration.mjs');
+    const config = createPluginManual({
+        module: 'sec-ip2location',
+        hostComponent: 'sw-sec-ip2location-settings',
+    }, () => {});
+    assert.equal(config.name, manifest.administration.route);
+    assert.equal(config.initialTab({ name: 'sec.ip2location.manual' }), 'manual');
+    assert.equal(config.initialTab({ name: 'sec.ip2location.index' }), 'settings');
+    assert.equal(config.route.component, 'sw-sec-ip2location-settings');
+    assert.match(read(host + 'module/index.js'), /manual: manual.route/);
+});
 
-function load(relativePath) {
-    return fs.readFileSync(path.join(pluginRoot, relativePath), 'utf8');
+test('native tabs keep settings mounted and defer the manual', () => {
+    const template = read(host + 'templates/sw-sec-ip2location-settings.html.twig');
+    assert.match(template, /<mt-tabs/);
+    assert.match(template, /v-show="activeTab === 'settings'"[\s\S]*<sw-system-config/);
+    assert.match(template, /v-if="manualLoaded && canReadManual"/);
+    assert.match(read(manual + 'index.js'), /import\('\.\/page\/index.js'\)/);
+    assert.match(read(host + 'module/index.js'), /systemConfig.saveAll\(\)/);
+});
+
+test('shared chapter IDs across locales', () => {
+    const ids = rows => rows.flatMap(row => [row.id, ...ids(row.children || [])]);
+    assert.equal(manifest.defaultLocale, 'de-DE');
+    assert.deepEqual(ids(manifest.manuals['de-DE'].chapters), ids(manifest.manuals['en-GB'].chapters));
+});
+
+for (const locale of ['de-DE', 'en-GB']) {
+    test(locale + ' renders local, versioned instructions and safe links', async () => {
+        const { loaders } = await import('../' + manual + 'generated/index.generated.js');
+        const { default: html } = await loaders[locale]();
+        const labels = JSON.parse(read(manual + 'snippets/' + locale + '.json'));
+        assert.ok(labels.settings && labels.action);
+        assert.ok(html.includes('Version ' + JSON.parse(read('composer.json')).version));
+        for (const text of ['<h1 ', '<ol>', '<table>', 'Google Maps', 'OpenStreetMap', 'target="_blank" rel="noopener noreferrer"']) {
+            assert.ok(html.includes(text), text);
+        }
+        assert.doesNotMatch(html, /<script\b/i);
+    });
 }
 
-function generatedHtml() {
-    const source = load('src/Resources/app/administration/src/sec-ip2location/manual-content.generated.js');
-    const match = source.match(/^\/\/ Generated from docs\/de-DE\/manual\.md\. Do not edit manually\.\nexport default (.+);\n$/s);
-
-    assert.ok(match, 'The generated JavaScript exports the manual HTML');
-
-    return JSON.parse(match[1]);
-}
-
-test('manual exists only in the requested German location', () => {
-    assert.ok(fs.existsSync(path.join(pluginRoot, 'docs/de-DE/manual.md')));
-    assert.equal(fs.existsSync(path.join(pluginRoot, 'docs/en-GB/manual.md')), false);
+test('build tools stay outside the Shopware runtime', () => {
+    const config = JSON.parse(read('package.json'));
+    assert.notEqual(config.type, 'module');
+    assert.ok(config.devDependencies['markdown-it']);
+    assert.match(read('scripts/documents.mjs'), /html: false/);
+    assert.doesNotMatch(read(manual + 'page/index.js'), /fetch\(|markdown-it/);
 });
 
-test('administration routes and actions navigate both ways', () => {
-    const module = load('src/Resources/app/administration/src/sec-ip2location/module/index.js');
-    const settings = load('src/Resources/app/administration/src/sec-ip2location/templates/sw-sec-ip2location-settings.html.twig');
-    const manual = load('src/Resources/app/administration/src/sec-ip2location/templates/sw-sec-ip2location-manual.html.twig');
-
-    assert.match(module, /manual:\s*\{\s*component: 'sw-sec-ip2location-manual',\s*path: 'manual'/);
-    assert.match(module, /parentPath: 'sec\.ip2location\.index'/);
-    assert.match(module, /this\.\$router\.push\(\{ name: 'sec\.ip2location\.manual' \}\)/);
-    assert.match(module, /this\.\$router\.push\(\{ name: 'sec\.ip2location\.index' \}\)/);
-    assert.match(settings, /@click="openManual"/);
-    assert.match(manual, /@click="openSettings"/);
-    assert.match(manual, /v-html="manualHtml"/);
-});
-
-test('generated content includes headings, numbered instructions, tables and safe external links', () => {
-    const html = generatedHtml();
-
-    assert.match(html, /<h1>SecIp2Location/);
-    assert.match(html, /Google Maps/);
-    assert.match(html, /OpenStreetMap/);
-    assert.match(html, /<ol>/);
-    assert.match(html, /<table>/);
-    assert.match(html, /target="_blank" rel="noopener noreferrer"/);
-    assert.doesNotMatch(html, /<script\b/i);
-});
-
-test('the manual explains API access, limits and local lock reset', () => {
-    const markdown = load('docs/de-DE/manual.md');
-    const html = generatedHtml();
+test('the manual explains API access, limits and local lock reset', async () => {
+    const markdown = read('docs/de-DE/manual.md');
+    const { loaders } = await import('../' + manual + 'generated/index.generated.js');
+    const { default: html } = await loaders['de-DE']();
+    const { default: english } = await loaders['en-GB']();
+    assert.match(english, /Reset lock/);
+    for (const body of [html, english]) {
+        assert.match(body, /de\.ipapi\.is/);
+        assert.match(body, /ipapi\.is\/dpa\.html/);
+        assert.doesNotMatch(body, /ipwho\.is|ipwhois\.pro/);
+    }
 
     for (const content of [markdown, html]) {
         assert.match(content, /API-Zugang und Sperre/);
@@ -65,40 +81,12 @@ test('the manual explains API access, limits and local lock reset', () => {
     }
 });
 
-test('the manual uses the plugin version and the admin UI labels are localized', () => {
-    const composer = JSON.parse(load('composer.json'));
-    const german = JSON.parse(load('src/Resources/app/administration/src/sec-ip2location/snippet/de-DE.json'));
-    const english = JSON.parse(load('src/Resources/app/administration/src/sec-ip2location/snippet/en-GB.json'));
-    const html = generatedHtml();
-
-    assert.equal(composer.version, '1.1.0');
-    assert.match(html, /Version 1\.1\.0/);
-
-    for (const key of ['manualButton', 'manualTitle', 'backToSettings']) {
-        assert.ok(german['sec-ip2location'].module[key]);
-        assert.ok(english['sec-ip2location'].module[key]);
-    }
-});
-
-test('documentation build is offline for the installed shop', () => {
-    const build = load('scripts/build-manual.mjs');
-    const config = JSON.parse(load('package.json'));
-
-    assert.match(build, /new MarkdownIt/);
-    assert.match(build, /html: false/);
-    assert.match(build, /docs\/de-DE\/manual\.md/);
-    assert.match(build, /manual-content\.generated\.js/);
-    assert.equal(config.devDependencies['markdown-it'], '15.1.0');
-});
-
-// The .mjs build script is ESM without forcing Shopware Administration .js files
-// into Webpack's fully specified module resolution mode.
 test('documentation build does not force strict ESM resolution in Shopware', () => {
-    const config = JSON.parse(load('package.json'));
-    const main = load('src/Resources/app/administration/src/main.js');
+    const config = JSON.parse(read('package.json'));
+    const main = read('src/Resources/app/administration/src/main.js');
 
     assert.equal(config.type, undefined);
-    assert.ok(fs.existsSync(path.join(pluginRoot, 'scripts/build-manual.mjs')));
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'scripts/build-manual.mjs')));
     assert.match(main, /import '\./);
-    assert.ok(fs.existsSync(path.join(pluginRoot, 'src/Resources/app/administration/src/sec-ip2location/index.js')));
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'src/Resources/app/administration/src/sec-ip2location/index.js')));
 });

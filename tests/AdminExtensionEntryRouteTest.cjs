@@ -7,7 +7,8 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const moduleFile = path.join(root, 'src/Resources/app/administration/src/sec-ip2location/module/index.js');
 
-function loadModule() {
+async function loadModule() {
+    const { createPluginManual } = await import('../src/Resources/app/administration/src/plugin-manual/integration.mjs');
     const source = fs.readFileSync(moduleFile, 'utf8')
         .replace(/^import .*;\s*$/gm, '');
     const registeredModules = new Map();
@@ -29,16 +30,15 @@ function loadModule() {
     const context = vm.createContext({
         Shopware,
         template: '',
-        manualTemplate: '',
-        manualHtml: '',
+        createPluginManual: options => createPluginManual(options, Shopware.Component.register),
     });
     vm.runInContext(source, context, { filename: 'module/index.js' });
 
     return { registeredModules, registeredComponents };
 }
 
-test('module advertises the custom settings route for the extension entry', () => {
-    const { registeredModules } = loadModule();
+test('module advertises the custom settings route for the extension entry', async () => {
+    const { registeredModules } = await loadModule();
     const module = registeredModules.get('sec-ip2location');
 
     assert.ok(module, 'The plugin module is registered');
@@ -50,20 +50,20 @@ test('module advertises the custom settings route for the extension entry', () =
     assert.equal(module.routes.index.component, 'sw-sec-ip2location-settings');
 });
 
-test('manual route and navigation stay available without overriding core modules', () => {
-    const { registeredModules, registeredComponents } = loadModule();
+test('manual route and navigation stay available without overriding core modules', async () => {
+    const { registeredModules, registeredComponents } = await loadModule();
     const module = registeredModules.get('sec-ip2location');
 
     assert.equal(registeredModules.size, 1);
     assert.equal(module.routes.manual.path, 'manual');
-    assert.equal(module.routes.manual.component, 'sw-sec-ip2location-manual');
+    assert.equal(module.routes.manual.component, module.routes.index.component);
     assert.equal(module.routes.manual.meta.parentPath, 'sec.ip2location.index');
     assert.ok(registeredComponents.has('sw-sec-ip2location-settings'));
-    assert.ok(registeredComponents.has('sw-sec-ip2location-manual'));
+    assert.ok(registeredComponents.has('sec-ip2location-manual'));
     assert.equal(registeredComponents.has('sw-extension-config'), false);
 });
 
-test('both entry points edit the one existing SystemConfig domain', () => {
+test('both entry points edit the one existing SystemConfig domain', async () => {
     const content = fs.readFileSync(
         path.join(root, 'src/Resources/app/administration/src/sec-ip2location/templates/sw-sec-ip2location-settings.html.twig'),
         'utf8'

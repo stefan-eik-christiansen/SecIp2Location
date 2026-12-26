@@ -1,24 +1,38 @@
 import template from '../templates/sw-sec-ip2location-settings.html.twig';
-import manualTemplate from '../templates/sw-sec-ip2location-manual.html.twig';
-import manualHtml from '../manual-content.generated.js';
+import './tabs.scss';
+import { createPluginManual } from '../../plugin-manual/index.js';
+
+const manual = createPluginManual({
+    module: 'sec-ip2location',
+    title: 'IP2Location',
+    hostComponent: 'sw-sec-ip2location-settings',
+});
 
 Shopware.Component.register('sw-sec-ip2location-settings', {
     template,
     compatConfig: Shopware.compatConfig,
-    mixins: [Shopware.Mixin.getByName('notification')],
     inject: ['secIp2LocationApiStatus', 'acl'],
     data() {
         return {
+            activeTab: 'settings',
+            manualLoaded: false,
             isSaving: false,
             isResetting: false,
             isStatusLoading: false,
             apiStatus: null,
         };
     },
-    created() {
-        this.loadApiStatus();
-    },
     computed: {
+        canReadManual() {
+            return manual.canRead(this.acl);
+        },
+        tabs() {
+            const items = [{ name: 'settings', label: this.$tc('sec-ip2location-manual.settings') }];
+            if (this.canReadManual) {
+                items.push({ name: 'manual', label: this.$tc('sec-ip2location-manual.action') });
+            }
+            return items;
+        },
         canResetApiStatus() {
             return this.acl.can('system_config:update');
         },
@@ -33,7 +47,34 @@ Shopware.Component.register('sw-sec-ip2location-settings', {
             return new Date(this.apiStatus.expiresAt * 1000).toLocaleString();
         },
     },
+    created() {
+        this.selectTab(manual.initialTab(this.$route, this.acl));
+        this.loadApiStatus();
+    },
+    mounted() {
+        const { title, workspace } = this.$refs;
+        const align = () => {
+            const offset = title.getBoundingClientRect().left - workspace.getBoundingClientRect().left;
+            workspace.style.setProperty('--spm-start', Math.max(0, offset) + 'px');
+        };
+        align();
+        this.spmObserver = new ResizeObserver(align);
+        this.spmObserver.observe(workspace);
+        this.spmObserver.observe(title);
+        this.spmObserver.observe(title.parentElement.parentElement);
+    },
+    beforeUnmount() {
+        this.spmObserver?.disconnect();
+    },
     methods: {
+        selectTab(name) {
+            if (name === 'manual' && this.canReadManual) {
+                this.manualLoaded = true;
+                this.activeTab = 'manual';
+            } else {
+                this.activeTab = 'settings';
+            }
+        },
         async loadApiStatus() {
             this.isStatusLoading = true;
             try {
@@ -73,9 +114,6 @@ Shopware.Component.register('sw-sec-ip2location-settings', {
                 this.isResetting = false;
             }
         },
-        openManual() {
-            this.$router.push({ name: 'sec.ip2location.manual' });
-        },
         async save() {
             if (this.isSaving || !this.$refs.systemConfig) {
                 return;
@@ -99,21 +137,6 @@ Shopware.Component.register('sw-sec-ip2location-settings', {
     },
 });
 
-Shopware.Component.register('sw-sec-ip2location-manual', {
-    template: manualTemplate,
-    compatConfig: Shopware.compatConfig,
-    data() {
-        return {
-            manualHtml,
-        };
-    },
-    methods: {
-        openSettings() {
-            this.$router.push({ name: 'sec.ip2location.index' });
-        },
-    },
-});
-
 Shopware.Module.register('sec-ip2location', {
     type: 'plugin',
     name: 'IP2Location',
@@ -126,13 +149,7 @@ Shopware.Module.register('sec-ip2location', {
             component: 'sw-sec-ip2location-settings',
             path: 'index',
         },
-        manual: {
-            component: 'sw-sec-ip2location-manual',
-            path: 'manual',
-            meta: {
-                parentPath: 'sec.ip2location.index',
-            },
-        },
+        manual: manual.route,
     },
     extensionEntryRoute: {
         extensionName: 'SecIp2Location',

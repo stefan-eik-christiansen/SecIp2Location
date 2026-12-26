@@ -1,6 +1,6 @@
 # SecIp2Location – Anleitung für Shopware 6.6
 
-**Version 1.1.0 · Stand: 26.12.2026**
+**Version 1.1.1 · Stand: 26.12.2026**
 
 Mit SecIp2Location kannst du Inhalte einer Erlebniswelt abhängig vom ungefähren Standort eines Shopbesuchers anzeigen. Du kannst einen einzelnen Standort oder bis zu 15 Filialen bzw. Verkaufsstellen in einem CMS-Block konfigurieren.
 
@@ -54,13 +54,14 @@ Auf der erweiterten Einstellungsseite findest du unter **API-Zugang und Sperre**
 
 - **„Zur Zeit unlimitiert.“** bedeutet, dass keine zusätzliche lokale Zugriffssperre aktiv ist. Die Tageskontingente des Anbieters gelten trotzdem.
 - Ohne API-Schlüssel siehst du die heute reservierten Anfragen im Verhältnis zur lokalen Tagesgrenze. Mit Schlüssel kann das zuletzt vom Anbieter gemeldete Restkontingent angezeigt werden.
+- Bei nicht verfügbarem Status prüfe, ob die Plugin-Migrationen ausgeführt wurden und die Tabelle `sec_ip2location_api_state` vorhanden ist.
 - Bei einer Sperre erscheinen Sperrgrund und, soweit verfügbar, HTTP-Status, API-Fehlercode und Ablaufzeit.
 - Über **„Status aktualisieren“** kannst du den aktuellen Status erneut abfragen.
 - **„Sperre zurücksetzen“** entfernt nur die lokale Sperre. Eine Sperre des API-Anbieters bleibt bestehen. Ist das anonyme Tagesbudget erschöpft, wird höchstens eine erneute Prüf-Anfrage zugelassen.
 
 Bei API-Fehlern oder ausgeschöpftem Kontingent verwenden beide CMS-Blöcke den Alternativinhalt für „Außerhalb des Radius / IP unbekannt“, auch wenn der reguläre Außenzweig ausgeblendet wäre. Die Browser-Konsole meldet bei erreichtem Limit `Geolocation request limit reached.` und bei anderen Anforderungsfehlern `Geolocation request failed.`.
 
-**Hinweis:** Der Link „Konfigurieren“ in Shopwares Erweiterungsliste kann auf die Standardkonfiguration führen. Verwende **Einstellungen → Erweiterungen → IP2Location**, um auch den Sperrstatus, den AVV und diese Anleitung aufzurufen.
+**Hinweis:** Über **Einstellungen → Erweiterungen → IP2Location** erreichst du die vollständige Einstellungsseite mit Sperrstatus, AVV und Anleitung.
 
 ## 3. Einzelne Geolocation einrichten
 
@@ -134,4 +135,4 @@ Optional kann eine **Platzhalterhöhe während des Ladens** eingestellt werden, 
 
 ---
 
-**Gültig für:** SecIp2Location 1.1.0 · Shopware 6.6.x
+**Gültig für:** SecIp2Location 1.1.1 · Shopware 6.6.x

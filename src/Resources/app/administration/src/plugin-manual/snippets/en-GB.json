@@ -1,0 +1,13 @@
+{
+    "action": "Manual",
+    "loading": "Loading manual…",
+    "error": "The manual could not be loaded.",
+    "language": "Language",
+    "automatic": "Automatic language selection",
+    "contents": "Contents",
+    "extra": "Additional chapters",
+    "missing": "Target not found. Showing the start of the document.",
+    "settings": "Settings",
+    "hide": "Hide",
+    "show": "Show"
+}
