@@ -2,49 +2,29 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/v6.6.10.20/src/Core/System/SystemConfig/Schema/config.xsd">
     <card>
-        <title>ipwho.is – API</title>
-        <title lang="de-DE">ipwho.is – API</title>
+        <title>ipapi.is – API</title>
+        <title lang="de-DE">ipapi.is – API</title>
         <input-field type="bool">
             <name>enabled</name>
             <label>Enable IP geolocation</label>
             <label lang="de-DE">IP-Geolocation aktivieren</label>
-            <helpText>Disable API lookups and treat visitors as outside the radius.</helpText>
+            <helpText>Disable geolocation lookups and treat visitors as outside the radius.</helpText>
             <helpText lang="de-DE">Deaktiviert API-Abfragen. Alle Besucher gelten dann als außerhalb des Radius.</helpText>
             <defaultValue>true</defaultValue>
         </input-field>
-        <input-field type="single-select">
-            <name>apiMode</name>
-            <label>API access</label>
-            <label lang="de-DE">API-Zugang</label>
-            <helpText>Select either the free service or the paid Pro endpoint. No automatic fallback between providers.</helpText>
-            <helpText lang="de-DE">Entweder den kostenlosen oder den kostenpflichtigen Pro-Endpunkt verwenden. Kein automatischer Wechsel bei Fehlern.</helpText>
-            <options>
-                <option>
-                    <id>free</id>
-                    <name>Free API (ipwho.is)</name>
-                    <name lang="de-DE">Kostenlose API (ipwho.is)</name>
-                </option>
-                <option>
-                    <id>pro</id>
-                    <name>Paid Pro API (ipwhois.pro)</name>
-                    <name lang="de-DE">Kostenpflichtige Pro API (ipwhois.pro)</name>
-                </option>
-            </options>
-            <defaultValue>free</defaultValue>
-        </input-field>
         <input-field type="password">
-            <name>proApiKey</name>
-            <label>Pro API key</label>
-            <label lang="de-DE">Pro API-Schlüssel</label>
-            <helpText>Required only in Pro mode. Sent exclusively server-side to the fixed ipwhois.pro endpoint via its documented key parameter. Never exposed in the browser console.</helpText>
-            <helpText lang="de-DE">Nur im Pro-Modus erforderlich. Wird ausschließlich serverseitig mit dem dokumentierten Parameter an ipwhois.pro gesendet. Erscheint nicht in der Browser-Konsole.</helpText>
+            <name>apiKey</name>
+            <label>ipapi.is API key (optional)</label>
+            <label lang="de-DE">ipapi.is API-Schlüssel (optional)</label>
+            <helpText>Without a key: up to 30 requests per day per server IP. With a free account key: up to 1,000 per day. The key is sent to de.ipapi.is in an Authorization header, never to the browser. The German endpoint does not fail over to another region.</helpText>
+            <helpText lang="de-DE">Ohne Schlüssel: bis zu 30 Anfragen täglich je Server-IP. Mit kostenlosem Account-Schlüssel: bis zu 1.000 täglich. Der Schlüssel wird nur serverseitig im Authorization-Header an de.ipapi.is gesendet. Der deutsche Endpunkt wechselt nicht automatisch in andere Regionen.</helpText>
         </input-field>
         <input-field type="bool">
             <name>debugMode</name>
             <label>Debug mode (browser console)</label>
             <label lang="de-DE">Debug-Modus (Browser-Konsole)</label>
-            <helpText>Expose the API response and calculated distance in the storefront JavaScript console. Warning: all visitors can see their IP geolocation response. Use only temporarily for testing.</helpText>
-            <helpText lang="de-DE">Gibt die API-Antwort und den berechneten Abstand in der JavaScript-Konsole des Storefronts aus. Achtung: Auch Besucher können ihre IP-Geodaten einsehen. Nur vorübergehend zum Testen aktivieren.</helpText>
+            <helpText>Show the sanitized API response, calculated distance, HTTP status, error and cache/lock diagnostics in the storefront console. Raw API responses are never saved in the cache. Visitors can see their IP geolocation response during a live lookup. Use only temporarily for testing.</helpText>
+            <helpText lang="de-DE">Gibt die bereinigte API-Antwort, Abstand, HTTP-Status, Fehler sowie Cache- und Sperrdiagnose in der Storefront-Konsole aus. API-Rohantworten werden nicht im Cache gespeichert. Bei Live-Abfragen können auch Besucher ihre IP-Geodaten einsehen. Nur vorübergehend aktivieren.</helpText>
             <defaultValue>false</defaultValue>
         </input-field>
         <input-field type="text">
@@ -71,8 +51,8 @@
             <name>consentRequired</name>
             <label>Require consent before sending the visitor IP</label>
             <label lang="de-DE">Einwilligung vor Übermittlung der Besucher-IP verlangen</label>
-            <helpText>Recommended and enabled by default. Adds an optional choice to the Shopware cookie manager. Without consent, no external API is called and the outside branch is selected. Turning this off allows external transmission without this plugin's consent check; assess compliance yourself.</helpText>
-            <helpText lang="de-DE">Empfohlen und standardmäßig aktiv. Ergänzt den Shopware-Cookie-Manager um eine optionale Einwilligung. Ohne Zustimmung erfolgt kein API-Aufruf; stattdessen gilt der Besucher als außerhalb. Bei Deaktivierung wird ohne diese Einwilligungsprüfung übertragen; die rechtliche Zulässigkeit ist selbst zu prüfen.</helpText>
+            <helpText>Recommended and enabled by default. Adds an optional choice to the Shopware cookie manager for transmission of the visitor IP to de.ipapi.is. Without consent, no external API is called and the outside branch is selected. Turning this off disables only this plugin's consent check; assess compliance yourself.</helpText>
+            <helpText lang="de-DE">Empfohlen und standardmäßig aktiv. Ergänzt den Shopware-Cookie-Manager um die Einwilligung zur Übermittlung der Besucher-IP an de.ipapi.is. Ohne Zustimmung erfolgt kein API-Aufruf; stattdessen gilt der Besucher als außerhalb. Bei Deaktivierung entfällt nur die Einwilligungsprüfung des Plugins; die rechtliche Zulässigkeit ist selbst zu prüfen.</helpText>
             <defaultValue>true</defaultValue>
         </input-field>
     </card>
@@ -86,14 +66,6 @@
             <helpText>Recommended: 24. Valid range: 1–168 hours.</helpText>
             <helpText lang="de-DE">Empfohlen: 24. Gültiger Bereich: 1–168 Stunden.</helpText>
             <defaultValue>24</defaultValue>
-        </input-field>
-        <input-field type="int">
-            <name>errorTtlMinutes</name>
-            <label>Failed lookup cache duration (minutes)</label>
-            <label lang="de-DE">Cache-Dauer fehlgeschlagener Abfragen (Minuten)</label>
-            <helpText>Recommended: 5. Valid range: 1–60 minutes.</helpText>
-            <helpText lang="de-DE">Empfohlen: 5. Gültiger Bereich: 1–60 Minuten.</helpText>
-            <defaultValue>5</defaultValue>
         </input-field>
     </card>
 </config>

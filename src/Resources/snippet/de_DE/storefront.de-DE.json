@@ -2,7 +2,7 @@
     "secIp2Location": {
         "cookie": {
             "name": "IP-Standortbestimmung (IP2Location)",
-            "description": "Erlaubt die Übermittlung Ihrer IP-Adresse an ipwho.is bzw. ipwhois.pro, um regionale Inhalte anhand Ihres ungefähren Standorts anzuzeigen."
+            "description": "Erlaubt nach Zustimmung die Übermittlung der Besucher-IP-Adresse an ipapi.is über den deutschen Endpunkt de.ipapi.is, um regionale Inhalte anhand eines ungefähren Standorts anzuzeigen. Die Einwilligung kann im Cookie-Manager widerrufen werden."
         }
     }
 }

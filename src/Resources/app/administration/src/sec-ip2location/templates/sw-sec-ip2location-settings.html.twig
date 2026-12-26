@@ -19,9 +19,64 @@
     <template #content>
         <sw-card-view>
             <sw-system-config ref="systemConfig" domain="SecIp2Location.config" />
-            <sw-card title="ipwho.is / ipwhois.pro">
+            <sw-card :title="$tc('sec-ip2location.module.statusTitle')" :is-loading="isStatusLoading">
+                <template v-if="isApiStatusAvailable">
+                    <p>
+                        {{ $tc('sec-ip2location.module.statusAccess') }}:
+                        {{ $tc(apiStatus.accessMode === 'keyed' ? 'sec-ip2location.module.accessKeyed' : 'sec-ip2location.module.accessAnonymous') }}
+                    </p>
+                    <p>
+                        {{ $tc('sec-ip2location.module.statusState') }}:
+                        <strong>{{ $tc(apiStatus.active ? 'sec-ip2location.module.statusBlocked' : 'sec-ip2location.module.statusUnrestricted') }}</strong>
+                    </p>
+                    <template v-if="apiStatus.active">
+                        <p>{{ $tc('sec-ip2location.module.statusReason') }}: {{ apiStatus.reason }}</p>
+                        <p v-if="apiStatus.httpStatus">HTTP: {{ apiStatus.httpStatus }}</p>
+                        <p v-if="apiStatus.errorCode">{{ $tc('sec-ip2location.module.statusErrorCode') }}: {{ apiStatus.errorCode }}</p>
+                        <p>
+                            {{ $tc('sec-ip2location.module.statusEnd') }}:
+                            {{ statusExpiresAt || $tc('sec-ip2location.module.statusUntilReset') }}
+                        </p>
+                        <sw-button
+                            variant="danger"
+                            size="small"
+                            :disabled="!canResetApiStatus || isResetting"
+                            :is-loading="isResetting"
+                            @click="resetApiStatus"
+                        >
+                            {{ $tc('sec-ip2location.module.statusReset') }}
+                        </sw-button>
+                    </template>
+                    <p v-if="apiStatus.dailyLimit !== null">
+                        {{ $tc('sec-ip2location.module.statusUsed') }}:
+                        {{ apiStatus.usedToday }} / {{ apiStatus.dailyLimit }}
+                    </p>
+                    <p v-else-if="apiStatus.providerRemaining !== null">
+                        {{ $tc('sec-ip2location.module.statusProviderRemaining') }}:
+                        {{ apiStatus.providerRemaining }}
+                    </p>
+                    <p>{{ $tc('sec-ip2location.module.statusNotice') }}</p>
+                    <sw-button size="small" @click="loadApiStatus">
+                        {{ $tc('sec-ip2location.module.statusRefresh') }}
+                    </sw-button>
+                </template>
+                <template v-else>
+                    <p>{{ $tc('sec-ip2location.module.statusUnavailable') }}</p>
+                    <p v-if="apiStatus && apiStatus.httpStatus">HTTP: {{ apiStatus.httpStatus }}</p>
+                    <sw-button size="small" @click="loadApiStatus">
+                        {{ $tc('sec-ip2location.module.statusRefresh') }}
+                    </sw-button>
+                </template>
+            </sw-card>
+            <sw-card title="ipapi.is">
                 <p>{{ $tc('sec-ip2location.module.providerInfo') }}</p>
                 <p>{{ $tc('sec-ip2location.module.debugInfo') }}</p>
+                <p>
+                    {{ $tc('sec-ip2location.module.dpaInfo') }}
+                    <a href="https://ipapi.is/dpa.html" target="_blank" rel="noopener noreferrer">
+                        {{ $tc('sec-ip2location.module.dpaLink') }}
+                    </a>
+                </p>
             </sw-card>
         </sw-card-view>
     </template>

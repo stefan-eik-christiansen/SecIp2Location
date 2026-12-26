@@ -103,6 +103,11 @@ class LocationBlockController extends StorefrontController
         $distance = $this->geoLocator->distanceKm($lookup['coordinates'], $latitude, $longitude);
         $inside = $distance !== null && $radius > 0 && $distance <= $radius;
         $mode = $this->choice($config, $inside ? 'insideMode' : 'outsideMode');
+        // Provider failures always deliver the outside fallback when available,
+        // even when the ordinary outside behaviour is set to hide.
+        if (!$inside && $this->geoLocator->shouldForceOutsideContent($lookup)) {
+            $mode = 'show';
+        }
 
         $debug = null;
         if ($this->geoLocator->isDebugEnabled()) {
@@ -116,17 +121,18 @@ class LocationBlockController extends StorefrontController
         }
 
         if ($mode !== 'show') {
-            return $this->respond('', $debug);
+            return $this->respond('', $debug, $lookup['error']);
         }
 
         $slot = $block->getSlots()?->getSlot($inside ? 'inside' : 'outside');
         if (!$this->isRenderableSlot($slot)) {
-            return $this->respond('', $debug);
+            return $this->respond('', $debug, $lookup['error']);
         }
 
         return $this->respond(
             $this->renderSelectedSlots($request, $context, $page, $section, $block, [$slot]),
-            $debug
+            $debug,
+            $lookup['error']
         );
     }
 
@@ -163,9 +169,13 @@ class LocationBlockController extends StorefrontController
         $selectedSlots = [];
         $selectedIndexes = $match['selected'];
         $outside = !$match['matched'];
+        $outsideMode = $this->choice($config, 'outsideMode');
+        if ($outside && $this->geoLocator->shouldForceOutsideContent($lookup)) {
+            $outsideMode = 'show';
+        }
 
         if ($outside) {
-            if ($this->choice($config, 'outsideMode') === 'show') {
+            if ($outsideMode === 'show') {
                 $slot = $block->getSlots()?->getSlot('outside');
                 if ($this->isRenderableSlot($slot)) {
                     $selectedSlots[] = $slot;
@@ -206,19 +216,20 @@ class LocationBlockController extends StorefrontController
                 'blockType' => 'multiple',
                 'matchMode' => $match['mode'],
                 'outside' => $outside,
-                'outsideMode' => $this->choice($config, 'outsideMode'),
+                'outsideMode' => $outsideMode,
                 'selectedLocations' => $selectedIndexes,
                 'locations' => $diagnostics,
             ];
         }
 
         if ($selectedSlots === []) {
-            return $this->respond('', $debug);
+            return $this->respond('', $debug, $lookup['error']);
         }
 
         return $this->respond(
             $this->renderSelectedSlots($request, $context, $page, $section, $block, $selectedSlots),
-            $debug
+            $debug,
+            $lookup['error']
         );
     }
 
@@ -291,9 +302,18 @@ class LocationBlockController extends StorefrontController
             'consentRequired' => $this->geoLocator->isConsentRequired(),
             'consentPresent' => $request->cookies->get(Ip2LocationCookieProvider::CONSENT_COOKIE) === '1',
             'provider' => $lookup['provider'],
+            'endpoint' => 'de.ipapi.is',
             'cached' => $lookup['cacheHit'],
             'httpStatus' => $lookup['httpStatus'],
             'error' => $lookup['error'],
+            'errorCode' => $lookup['errorCode'] ?? null,
+            'lockReason' => $lookup['lockReason'] ?? null,
+            'lockUntil' => $lookup['lockUntil'] ?? null,
+            'cacheExpiresAt' => $lookup['cacheExpiresAt'] ?? null,
+            'cacheRemainingSeconds' => isset($lookup['cacheExpiresAt'])
+                ? max(0, (int) $lookup['cacheExpiresAt'] - time()) : null,
+            'lockRemainingSeconds' => isset($lookup['lockUntil'])
+                ? max(0, (int) $lookup['lockUntil'] - time()) : null,
         ];
     }
 
@@ -321,13 +341,19 @@ class LocationBlockController extends StorefrontController
     }
 
     /** @param array<string, mixed>|null $debug */
-    private function respond(string $html, ?array $debug): Response
+    private function respond(string $html, ?array $debug, ?string $error = null): Response
     {
-        if ($debug === null) {
-            return $this->uncached($html);
+        $headers = $this->responseHeaders();
+        if ($error !== null) {
+            // Short non-personal diagnostic shared by both CMS block types.
+            $headers['X-Sec-Ip2Location-Status'] = $error;
         }
 
-        return new JsonResponse(['html' => $html, 'debug' => $debug], 200, $this->responseHeaders());
+        if ($debug === null) {
+            return new Response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8'] + $headers);
+        }
+
+        return new JsonResponse(['html' => $html, 'debug' => $debug], 200, $headers);
     }
 
     private function uncached(string $html): Response

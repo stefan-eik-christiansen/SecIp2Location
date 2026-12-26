@@ -2,7 +2,7 @@
     "secIp2Location": {
         "cookie": {
             "name": "IP geolocation (IP2Location)",
-            "description": "Allows your IP address to be sent to ipwho.is or ipwhois.pro to display regional content based on an approximate location."
+            "description": "With your consent, allows your IP address to be sent to ipapi.is via the German endpoint de.ipapi.is to display content based on your approximate location. You may withdraw consent in the cookie preferences."
         }
     }
 }

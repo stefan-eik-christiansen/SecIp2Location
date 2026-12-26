@@ -4,6 +4,7 @@
         <div class="sec-ip2location"
              data-sec-ip2location="true"
              data-sec-ip2location-url="{{ path('frontend.sec.ip2location.render') }}"
+             data-sec-ip2location-debug="{{ config('SecIp2Location.config.debugMode') ? 'true' : 'false' }}"
              data-sec-ip2location-page="{{ cmsPage.id }}"
              data-sec-ip2location-block="{{ block.id }}"
              hidden></div>

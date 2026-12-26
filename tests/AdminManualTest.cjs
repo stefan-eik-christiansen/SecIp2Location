@@ -50,14 +50,29 @@ test('generated content includes headings, numbered instructions, tables and saf
     assert.doesNotMatch(html, /<script\b/i);
 });
 
+test('the manual explains API access, limits and local lock reset', () => {
+    const markdown = load('docs/de-DE/manual.md');
+    const html = generatedHtml();
+
+    for (const content of [markdown, html]) {
+        assert.match(content, /API-Zugang und Sperre/);
+        assert.match(content, /Zur Zeit unlimitiert\./);
+        assert.match(content, /Status aktualisieren/);
+        assert.match(content, /Sperre zurücksetzen/);
+        assert.match(content, /Eine Sperre des API-Anbieters bleibt bestehen\./);
+        assert.match(content, /Geolocation request limit reached\./);
+        assert.match(content, /Geolocation request failed\./);
+    }
+});
+
 test('the manual uses the plugin version and the admin UI labels are localized', () => {
     const composer = JSON.parse(load('composer.json'));
     const german = JSON.parse(load('src/Resources/app/administration/src/sec-ip2location/snippet/de-DE.json'));
     const english = JSON.parse(load('src/Resources/app/administration/src/sec-ip2location/snippet/en-GB.json'));
     const html = generatedHtml();
 
-    assert.equal(composer.version, '1.0.15');
-    assert.match(html, /Version 1\.0\.15/);
+    assert.equal(composer.version, '1.1.0');
+    assert.match(html, /Version 1\.1\.0/);
 
     for (const key of ['manualButton', 'manualTitle', 'backToSettings']) {
         assert.ok(german['sec-ip2location'].module[key]);

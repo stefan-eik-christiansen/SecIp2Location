@@ -1,6 +1,6 @@
 # SecIp2Location – Anleitung für Shopware 6.6
 
-**Version 1.0.15 · Stand: 22.12.2026**
+**Version 1.1.0 · Stand: 26.12.2026**
 
 Mit SecIp2Location kannst du Inhalte einer Erlebniswelt abhängig vom ungefähren Standort eines Shopbesuchers anzeigen. Du kannst einen einzelnen Standort oder bis zu 15 Filialen bzw. Verkaufsstellen in einem CMS-Block konfigurieren.
 
@@ -41,12 +41,26 @@ Die Koordinaten werden als Dezimalzahlen eingegeben und unterstützen bis zu **s
 Öffne **Einstellungen → Erweiterungen → IP2Location**.
 
 1. Aktiviere **„IP-Geolocation aktivieren“**.
-2. Wähle unter **„API-Zugang“** die kostenlose API `ipwho.is` oder alternativ die kostenpflichtige Pro API `ipwhois.pro`. Nur für Pro ist ein API-Schlüssel erforderlich.
+2. Lass das Feld **„ipapi.is API-Schlüssel (optional)“** leer, um ohne Konto zu testen (30 Abfragen täglich je Server-IP), oder trage den Schlüssel eines kostenlosen Kontos ein (1.000 Abfragen täglich). Die Abfrage erfolgt ausschließlich über den deutschen Endpunkt `de.ipapi.is`.
 3. Lass **„Einwilligung vor Übermittlung der Besucher-IP verlangen“** aktiviert, wenn die Standortabfrage von der Zustimmung im Shopware-Cookie-Manager abhängig sein soll. Diese Option ist standardmäßig aktiv.
 4. Belasse Timeout und Cache-Dauer zunächst auf den Standardwerten, sofern kein besonderer Bedarf besteht.
 5. Speichere die Einstellungen.
 
 **Wichtig:** Ohne die erforderliche Cookie-Einwilligung wird keine IP an die externe API übermittelt. Das Plugin behandelt den Besucher dann wie „Außerhalb des Radius / IP unbekannt“.
+
+### API-Zugang und Sperre
+
+Auf der erweiterten Einstellungsseite findest du unter **API-Zugang und Sperre** den aktuellen Zugangsstatus und die Kontingentinformationen.
+
+- **„Zur Zeit unlimitiert.“** bedeutet, dass keine zusätzliche lokale Zugriffssperre aktiv ist. Die Tageskontingente des Anbieters gelten trotzdem.
+- Ohne API-Schlüssel siehst du die heute reservierten Anfragen im Verhältnis zur lokalen Tagesgrenze. Mit Schlüssel kann das zuletzt vom Anbieter gemeldete Restkontingent angezeigt werden.
+- Bei einer Sperre erscheinen Sperrgrund und, soweit verfügbar, HTTP-Status, API-Fehlercode und Ablaufzeit.
+- Über **„Status aktualisieren“** kannst du den aktuellen Status erneut abfragen.
+- **„Sperre zurücksetzen“** entfernt nur die lokale Sperre. Eine Sperre des API-Anbieters bleibt bestehen. Ist das anonyme Tagesbudget erschöpft, wird höchstens eine erneute Prüf-Anfrage zugelassen.
+
+Bei API-Fehlern oder ausgeschöpftem Kontingent verwenden beide CMS-Blöcke den Alternativinhalt für „Außerhalb des Radius / IP unbekannt“, auch wenn der reguläre Außenzweig ausgeblendet wäre. Die Browser-Konsole meldet bei erreichtem Limit `Geolocation request limit reached.` und bei anderen Anforderungsfehlern `Geolocation request failed.`.
+
+**Hinweis:** Der Link „Konfigurieren“ in Shopwares Erweiterungsliste kann auf die Standardkonfiguration führen. Verwende **Einstellungen → Erweiterungen → IP2Location**, um auch den Sperrstatus, den AVV und diese Anleitung aufzurufen.
 
 ## 3. Einzelne Geolocation einrichten
 
@@ -103,10 +117,12 @@ Optional kann eine **Platzhalterhöhe während des Ladens** eingestellt werden, 
 3. Für Tests auf `localhost` trage optional eine **öffentliche Test-IP-Adresse** ein. Lokale Adressen wie `127.0.0.1` oder `::1` können nicht geolokalisiert werden.
 4. Stelle sicher, dass die erforderliche Zustimmung zur IP-Standortbestimmung im Shopware-Cookie-Manager erteilt wurde.
 5. Öffne die Storefront-Seite und die Entwicklerwerkzeuge des Browsers (Konsole).
-6. Suche nach **`[SecIp2Location] Geolocation`**. Prüfe API-Antwort, Entfernung und ausgewählten Zweig.
+6. Suche nach **`[SecIp2Location] Geolocation`**. Prüfe API-Antwort, Entfernung und ausgewählten Zweig. Bei aktiviertem Debug-Modus erscheint bereits vor dem AJAX-Aufruf der Hinweis „CMS-Block wird geladen.“; bei einem fehlgeschlagenen HTTP-Aufruf wird dessen Status ausgegeben.
 7. Deaktiviere nach dem Test den Debug-Modus und leere das Test-IP-Feld.
 
-**Achtung:** Debug-Modus und Test-IP gelten global; die Debug-Ausgabe kann auch von Shopbesuchern in deren Browser-Konsole gesehen werden.
+**Achtung:** Debug-Modus und Test-IP gelten global; die Debug-Ausgabe kann auch von Shopbesuchern in deren Browser-Konsole gesehen werden. Bei einem Cache-Treffer zeigt `API Response` den Status `cached_without_api_response`, da API-Rohantworten aus Datenschutzgründen nicht zwischengespeichert werden. Die Standortauswahl, HTTP-/Fehlerdiagnose und verbleibende Cache-/Sperrzeit bleiben verfügbar.
+
+**Datenschutz:** Die IP-Abfrage erfolgt ausschließlich serverseitig über `https://de.ipapi.is/`. Bei aktivierter Einwilligungsprüfung wird vor der Übermittlung die Zustimmung aus dem Shopware-Cookie-Manager kontrolliert. Der [Auftragsverarbeitungsvertrag von ipapi.is](https://ipapi.is/dpa.html) ist über die globalen Einstellungen verlinkt. Die rechtliche Prüfung der Verarbeitung liegt beim Shopbetreiber.
 
 ## 6. Hinweise zur Genauigkeit und Ausgabe
 
@@ -114,8 +130,8 @@ Optional kann eine **Platzhalterhöhe während des Ladens** eingestellt werden, 
 - Der Abstand zwischen Besucherposition und Filiale wird als **Luftlinie**, nicht als Straßenentfernung, berechnet.
 - Standortabhängige Inhalte werden nach dem Laden der Seite **asynchron** eingefügt. Ohne Storefront-JavaScript bleiben sie verborgen.
 - Die Seite selbst kann weiterhin über Shopwares HTTP-Cache ausgeliefert werden; die standortabhängige Ausgabe wird individuell ermittelt.
-- Die manuelle Koordinatensuche über Google Maps oder OpenStreetMap ist **unabhängig** von der späteren Besucherortung über ipwho.is beziehungsweise ipwhois.pro.
+- Die manuelle Koordinatensuche über Google Maps oder OpenStreetMap ist **unabhängig** von der späteren Besucherortung über ipapi.is.
 
 ---
 
-**Gültig für:** SecIp2Location 1.0.15 · Shopware 6.6.x
+**Gültig für:** SecIp2Location 1.1.0 · Shopware 6.6.x

@@ -7,6 +7,15 @@
             <argument type="service" id="http_client" />
             <argument type="service" id="cache.app" />
             <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService" />
+            <argument type="service" id="Sec\Ip2Location\Service\ApiRequestCoordinator" />
+        </service>
+        <service id="Sec\Ip2Location\Service\ApiRequestCoordinator">
+            <argument type="service" id="Doctrine\DBAL\Connection" />
+            <argument>%kernel.secret%</argument>
+        </service>
+        <service id="Sec\Ip2Location\Controller\ApiStatusController" public="true">
+            <argument type="service" id="Sec\Ip2Location\Service\ApiRequestCoordinator" />
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService" />
         </service>
         <service id="Sec\Ip2Location\Service\MultipleLocationMatcher" />
         <service id="Sec\Ip2Location\Controller\LocationBlockController" public="true">

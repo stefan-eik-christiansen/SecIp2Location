@@ -1,3 +1,4 @@
+import './api';
 import './snippets';
 import './settings';
 import './block';

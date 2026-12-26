@@ -13,7 +13,8 @@ class GeoLocator
     public function __construct(
         private readonly HttpClientInterface $client,
         private readonly CacheItemPoolInterface $cache,
-        private readonly SystemConfigService $systemConfig
+        private readonly SystemConfigService $systemConfig,
+        private readonly ApiRequestCoordinator $coordinator
     ) {
     }
 
@@ -87,10 +88,19 @@ class GeoLocator
                 'reason' => $reason,
             ] : null,
             'httpStatus' => null,
-            'provider' => $this->apiMode(),
+            'provider' => 'ipapi.is',
             'cacheHit' => false,
             'error' => $reason,
         ];
+    }
+
+    /** @param array<string, mixed> $lookup */
+    public function shouldForceOutsideContent(array $lookup): bool
+    {
+        $error = $lookup['error'] ?? null;
+
+        // Missing consent or intentional deactivation is not an API failure.
+        return is_string($error) && !in_array($error, ['consent_missing', 'api_disabled'], true);
     }
 
     /** @return array{latitude: float, longitude: float}|null */
@@ -99,128 +109,270 @@ class GeoLocator
         return $this->lookup($ip)['coordinates'];
     }
 
-    /**
-     * @return array{
-     *     coordinates: array{latitude: float, longitude: float}|null,
-     *     apiResponse: array<string, mixed>|null,
-     *     httpStatus: int|null,
-     *     provider: string,
-     *     cacheHit: bool,
-     *     error: string|null
-     * }
-     */
+    /** @return array<string, mixed> */
     public function lookup(?string $ip): array
     {
-        $provider = $this->apiMode();
         if ($this->systemConfig->get(self::CONFIG_PREFIX . 'enabled') === false) {
             return $this->skippedLookup('api_disabled');
         }
-
         if ($ip === null || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
             return $this->skippedLookup('invalid_or_private_ip');
         }
 
-        $apiKey = $provider === 'pro' ? $this->apiKey() : '';
-        if ($provider === 'pro' && $apiKey === '') {
-            return $this->skippedLookup('missing_pro_api_key');
-        }
-
-        $result = [
-            'coordinates' => null,
-            'apiResponse' => null,
-            'httpStatus' => null,
-            'provider' => $provider,
-            'cacheHit' => false,
-            'error' => null,
-        ];
-
-        // Do not use a Free result for Pro (or vice versa). A debug cache entry stores
-        // the upstream response only while debugging is enabled, never in normal mode.
+        $apiKey = $this->apiKey();
         $debug = $this->isDebugEnabled();
-        $key = 'sec_ip2location_' . hash('sha256', implode('|', [
-            'v2',
+        $cacheKey = 'sec_ip2location_' . hash('sha256', implode('|', [
+            'ipapi-de-v3-no-raw-response',
             $ip,
-            $provider,
-            $provider === 'pro' ? hash('sha256', $apiKey) : '',
+            $apiKey === '' ? 'anonymous' : hash('sha256', $apiKey),
             $debug ? 'debug' : 'normal',
         ]));
-        $entry = $this->cache->getItem($key);
 
-        if ($entry->isHit() && is_array($entry->get())) {
-            $saved = $entry->get();
+        try {
+            // A provider lock takes precedence over old cached coordinates so every
+            // block takes the same fallback path while the access is blocked.
+            $blocked = $this->coordinator->status($apiKey);
+            if ($blocked['active']) {
+                return $this->blockedLookup($blocked);
+            }
 
-            return [
-                'coordinates' => $saved['coordinates'] ?? null,
-                'apiResponse' => $debug ? ($saved['apiResponse'] ?? [
-                    'status' => 'cached_without_api_response',
-                    'reason' => $saved['error'] ?? 'no_response_data',
-                ]) : null,
-                'httpStatus' => $saved['httpStatus'] ?? null,
-                'provider' => $provider,
-                'cacheHit' => true,
-                'error' => $saved['error'] ?? null,
+            $cached = $this->getCached($cacheKey, $debug);
+            if ($cached !== null) {
+                return $cached;
+            }
+
+            $timeout = $this->boundedFloat('timeoutSeconds', 2.5, 0.5, 10.0);
+            // An advisory lock coordinates multiple CMS blocks and PHP workers
+            // without persisting an IP address (or a reversible IP identifier).
+            $flightName = $this->coordinator->acquireFlight($ip, $apiKey, $timeout + 2.0);
+            if ($flightName === null) {
+                return $this->failure('single_flight_timeout', $debug);
+            }
+
+            try {
+                // The first worker may have filled the cache while we waited.
+                $blocked = $this->coordinator->status($apiKey);
+                if ($blocked['active']) {
+                    return $this->blockedLookup($blocked);
+                }
+                $cached = $this->getCached($cacheKey, $debug);
+                if ($cached !== null) {
+                    return $cached;
+                }
+                $shared = $this->coordinator->sharedFlightResult($ip, $apiKey);
+                if ($shared !== null) {
+                    return [
+                        'coordinates' => $shared['coordinates'] ?? null,
+                        'apiResponse' => $debug ? ['status' => 'shared_flight_result'] : null,
+                        'httpStatus' => $shared['httpStatus'] ?? null,
+                        'provider' => 'ipapi.is',
+                        'cacheHit' => true,
+                        'error' => $shared['error'] ?? null,
+                        'errorCode' => $shared['errorCode'] ?? null,
+                    ];
+                }
+
+                // Reservations are atomic for all PHP workers on this database.
+                if (!$this->coordinator->reserve($apiKey)) {
+                    return $this->blockedLookup($this->coordinator->status($apiKey));
+                }
+
+                $result = $this->performRequest($ip, $apiKey, $timeout, $debug);
+                $ttl = match ($result['error']) {
+                    'request_limit_reached', 'access_blocked' => 0,
+                    'location_unknown' => 21600,
+                    'temporary_error', 'transport_error', 'invalid_api_response' => 60,
+                    default => $result['coordinates'] !== null
+                        ? $this->boundedInt('cacheTtlHours', 24, 1, 168) * 3600
+                        : 60,
+                };
+                if ($ttl > 0) {
+                    $this->coordinator->saveSharedFlightResult($ip, $apiKey, $result);
+                    $item = $this->cache->getItem($cacheKey);
+                    // Persist only the fields needed for matching and error diagnosis.
+                    // Full provider responses (including IP addresses) exist only in
+                    // the live debug response and are never persisted in cache.app.
+                    $item->set([
+                        'coordinates' => $result['coordinates'],
+                        'httpStatus' => $result['httpStatus'],
+                        'error' => $result['error'],
+                        'errorCode' => $result['errorCode'] ?? null,
+                        'expiresAt' => time() + $ttl,
+                    ]);
+                    $item->expiresAfter($ttl);
+                    $this->cache->save($item);
+                }
+
+                return $result;
+            } finally {
+                $this->coordinator->releaseFlight($flightName);
+            }
+        } catch (\Throwable) {
+            // DB/coordination failure must not trigger unbounded, unsynchronized
+            // provider calls. No raw exception messages reach visitors.
+            return $this->failure('coordination_failed', $debug);
+        }
+    }
+
+    /** @return array<string, mixed>|null */
+    private function getCached(string $cacheKey, bool $debug): ?array
+    {
+        $item = $this->cache->getItem($cacheKey);
+        if (!$item->isHit() || !is_array($item->get())) {
+            return null;
+        }
+        $saved = $item->get();
+
+        return [
+            'coordinates' => $saved['coordinates'] ?? null,
+            'apiResponse' => $debug ? [
+                'status' => 'cached_without_api_response',
+                'reason' => 'provider_response_not_persisted',
+            ] : null,
+            'httpStatus' => $saved['httpStatus'] ?? null,
+            'provider' => 'ipapi.is',
+            'cacheHit' => true,
+            'error' => $saved['error'] ?? null,
+            'errorCode' => $saved['errorCode'] ?? null,
+            'cacheExpiresAt' => $saved['expiresAt'] ?? null,
+        ];
+    }
+
+    /** @param array<string, mixed> $status
+     *  @return array<string, mixed>
+     */
+    private function blockedLookup(array $status): array
+    {
+        $reason = (string) ($status['reason'] ?? 'request_limit_reached');
+        $error = in_array($reason, ['quota_exceeded', 'anonymous_daily_limit'], true)
+            ? 'request_limit_reached'
+            : 'access_blocked';
+        $result = $this->failure($error, $this->isDebugEnabled());
+        $result['httpStatus'] = $status['httpStatus'] ?? null;
+        $result['errorCode'] = $status['errorCode'] ?? null;
+        $result['lockReason'] = $reason;
+        $result['lockUntil'] = $status['expiresAt'] ?? null;
+        if ($this->isDebugEnabled()) {
+            $result['apiResponse'] = [
+                'status' => 'not_requested',
+                'reason' => 'api_access_locked',
+                'lockReason' => $reason,
             ];
         }
 
-        $timeout = $this->boundedFloat('timeoutSeconds', 2.5, 0.5, 10.0);
-        $uri = $provider === 'pro'
-            ? 'https://ipwhois.pro/' . rawurlencode($ip)
-            : 'https://ipwho.is/' . rawurlencode($ip);
+        return $result;
+    }
 
+    /** @return array<string, mixed> */
+    private function failure(string $error, bool $debug): array
+    {
+        return [
+            'coordinates' => null,
+            'apiResponse' => $debug ? ['status' => 'not_requested', 'reason' => $error] : null,
+            'httpStatus' => null,
+            'provider' => 'ipapi.is',
+            'cacheHit' => false,
+            'error' => $error,
+            'errorCode' => null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function performRequest(string $ip, string $apiKey, float $timeout, bool $debug): array
+    {
+        $result = $this->failure('temporary_error', $debug);
+        $result['apiResponse'] = null;
         $options = [
+            'query' => ['q' => $ip],
             'timeout' => $timeout,
             'max_duration' => $timeout + 1.0,
         ];
-
-        if ($provider === 'pro') {
-            // This provider documents authentication via a query parameter.
-            // The key is never included in the response returned to the storefront.
-            $options['query'] = ['key' => $apiKey];
+        if ($apiKey !== '') {
+            $options['headers'] = ['Authorization' => 'Bearer ' . $apiKey];
         }
 
         try {
-            $response = $this->client->request('GET', $uri, $options);
-            $result['httpStatus'] = $response->getStatusCode();
-            $body = $response->getContent(false);
-            $data = null;
+            $response = $this->client->request('GET', 'https://de.ipapi.is/', $options);
+            $status = $response->getStatusCode();
+            $result['httpStatus'] = $status;
+            $headers = $response->getHeaders(false);
+            $header = static function (string $name) use ($headers): ?string {
+                foreach ($headers as $key => $values) {
+                    if (strcasecmp((string) $key, $name) === 0) {
+                        return is_array($values) ? (string) ($values[0] ?? '') : (string) $values;
+                    }
+                }
 
+                return null;
+            };
+            $this->coordinator->updateProviderQuota(
+                $apiKey,
+                $header('X-Quota-Remaining'),
+                $header('X-Quota-Reset')
+            );
+            $body = $response->getContent(false);
             try {
                 $parsed = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-                if (is_array($parsed)) {
-                    $data = $parsed;
-                }
+                $data = is_array($parsed) ? $parsed : null;
             } catch (\JsonException) {
-                // Preserve a bounded body preview for diagnostics, without exposing the key.
+                $data = null;
             }
-
+            // Only documented-style technical identifiers may be echoed in
+            // debug responses or persisted as error codes in the state table.
+            $code = is_string($data['error_code'] ?? null)
+                && preg_match('/^[A-Z][A-Z0-9_]{0,79}$/D', $data['error_code']) === 1
+                ? $data['error_code']
+                : null;
+            $result['errorCode'] = $code;
             if ($debug) {
                 $result['apiResponse'] = $data !== null
                     ? $this->sanitizeApiResponse($data, $apiKey)
                     : [
                         'status' => 'invalid_api_response',
-                        'httpStatus' => $result['httpStatus'],
-                        'bodyPreview' => $this->redactString(substr($body, 0, 500), $apiKey),
+                        'httpStatus' => $status,
+                        'reason' => 'non_json_response',
                     ];
+                // Non-JSON response bodies can contain server diagnostics,
+                // credentials or visitor data and must not reach the browser.
             }
 
-            if ($result['httpStatus'] === 200
-                && $data !== null
-                && ($data['success'] ?? false) === true
-                && is_numeric($data['latitude'] ?? null)
-                && is_numeric($data['longitude'] ?? null)) {
-                $latitude = (float) $data['latitude'];
-                $longitude = (float) $data['longitude'];
+            if ($status === 429) {
+                $expiresAt = $this->coordinator->retryAt($header('Retry-After'));
+                $this->coordinator->lock($apiKey, 'quota_exceeded', $status, $code, $expiresAt);
+                $result['error'] = 'request_limit_reached';
+                $result['lockReason'] = 'quota_exceeded';
+                $result['lockUntil'] = $expiresAt;
 
-                if ($latitude >= -90 && $latitude <= 90 && $longitude >= -180 && $longitude <= 180) {
-                    $result['coordinates'] = ['latitude' => $latitude, 'longitude' => $longitude];
-                }
+                return $result;
             }
 
-            if ($result['coordinates'] === null) {
-                $result['error'] = $data === null ? 'invalid_api_response' : 'geolocation_failed';
+            if ($status === 403 || $status === 401) {
+                $permanent = in_array($code, [
+                    'ERR_FORBIDDEN_INVALID_API_KEY',
+                    'ERR_FORBIDDEN_NOT_ALLOWED',
+                    'ERR_FORBIDDEN_API_KEY_REQUIRED',
+                ], true) || $status === 401;
+                $reason = $permanent ? 'configuration_error' : 'firewall_blocked';
+                $expiresAt = $permanent ? null : time() + 86400;
+                $this->coordinator->lock($apiKey, $reason, $status, $code, $expiresAt);
+                $result['error'] = 'access_blocked';
+                $result['lockReason'] = $reason;
+                $result['lockUntil'] = $expiresAt;
+
+                return $result;
             }
+
+            if ($status === 200 && $data !== null && !isset($data['error'])) {
+                $result['coordinates'] = $this->extractCoordinates($data);
+                $result['error'] = $result['coordinates'] === null ? 'location_unknown' : null;
+
+                return $result;
+            }
+
+            $result['error'] = ($status === 200 && $data !== null)
+                ? 'location_unknown'
+                : ($data === null ? 'invalid_api_response' : 'temporary_error');
         } catch (\Throwable $exception) {
-            // Never pass exception messages through to visitors: they may contain a Pro key.
             $result['error'] = 'transport_error';
             if ($debug) {
                 $result['apiResponse'] = [
@@ -230,19 +382,6 @@ class GeoLocator
                 ];
             }
         }
-
-        $ttl = $result['coordinates'] === null
-            ? $this->boundedInt('errorTtlMinutes', 5, 1, 60) * 60
-            : $this->boundedInt('cacheTtlHours', 24, 1, 168) * 3600;
-
-        $entry->set([
-            'coordinates' => $result['coordinates'],
-            'apiResponse' => $debug ? $result['apiResponse'] : null,
-            'httpStatus' => $result['httpStatus'],
-            'error' => $result['error'],
-        ]);
-        $entry->expiresAfter($ttl);
-        $this->cache->save($entry);
 
         return $result;
     }
@@ -270,14 +409,36 @@ class GeoLocator
         return $distance !== null && $radiusKm > 0 && $distance <= $radiusKm;
     }
 
-    private function apiMode(): string
+    /**
+     * Read both documented ipapi.is result shapes. Anonymous lookups use flat
+     * lat/lon fields; keyed lookups return location.latitude/longitude.
+     *
+     * @param array<string, mixed> $data
+     * @return array{latitude: float, longitude: float}|null
+     */
+    private function extractCoordinates(array $data): ?array
     {
-        return $this->systemConfig->get(self::CONFIG_PREFIX . 'apiMode') === 'pro' ? 'pro' : 'free';
+        $location = isset($data['location']) && is_array($data['location']) ? $data['location'] : [];
+        $latitude = $location['latitude'] ?? $data['lat'] ?? null;
+        $longitude = $location['longitude'] ?? $data['lon'] ?? null;
+
+        if (!is_numeric($latitude) || !is_numeric($longitude)) {
+            return null;
+        }
+
+        $latitude = (float) $latitude;
+        $longitude = (float) $longitude;
+        if (!is_finite($latitude) || !is_finite($longitude)
+            || $latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {
+            return null;
+        }
+
+        return ['latitude' => $latitude, 'longitude' => $longitude];
     }
 
     private function apiKey(): string
     {
-        $value = $this->systemConfig->get(self::CONFIG_PREFIX . 'proApiKey');
+        $value = $this->systemConfig->get(self::CONFIG_PREFIX . 'apiKey');
 
         return is_string($value) ? trim($value) : '';
     }
@@ -290,7 +451,12 @@ class GeoLocator
     {
         $result = [];
         foreach ($data as $key => $value) {
-            if (preg_match('/^(key|api_?key|token|secret|password|authorization)$/i', (string) $key)) {
+            $normalizedKey = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string) $key) ?? '');
+            if (in_array($normalizedKey, [
+                'key', 'apikey', 'xapikey', 'token', 'accesstoken', 'refreshtoken',
+                'bearertoken', 'secret', 'clientsecret', 'password', 'authorization',
+                'credentials',
+            ], true)) {
                 $result[$key] = '[redacted]';
             } elseif (is_array($value)) {
                 $result[$key] = $this->sanitizeApiResponse($value, $apiKey);

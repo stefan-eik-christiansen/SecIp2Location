@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.1.0] - 2026-12-26
+
+- Geolocation-Anbieter vollständig auf ipapi.is mit festem deutschem Endpunkt `de.ipapi.is` umgestellt; API-Schlüssel optional, anonyme Nutzung ohne Konto möglich.
+- Zentrale, zugangsbezogene Sperrverwaltung eingeführt, einschließlich `Retry-After` bei HTTP 429 und automatischer Freigabe nach Fristablauf.
+- HTTP 401 sowie die dokumentierten Fehlercodes bei HTTP 403 differenziert behandelt: Konfigurationsfehler sperren bis zur Korrektur oder zum manuellen Zurücksetzen, Firewall-/unbekannte Sperren für 24 Stunden.
+- API-Sperrstatus, Fehlercode, Ablaufzeit und Rücksetzknopf in den globalen Administrations-Einstellungen ergänzt; die Rücksetzung erlaubt bei erschöpftem anonymen Tagesbudget höchstens eine erneute Prüf-Anfrage.
+- Status ohne zusätzliche Zugriffssperre mit „Zur Zeit unlimitiert.“ gekennzeichnet; bestehende Kontingentangaben bleiben erhalten. Nicht verfügbare Statusdaten werden mit einem Diagnosehinweis angezeigt.
+- Atomare Reservierung des anonymen Tageskontingents von 30 Anfragen und koordinierte gleichzeitige Abfragen derselben IP über Datenbank-Sperren ergänzt; andere IP-Anfragen bleiben parallel möglich.
+- Gemeinsame, kurzlebige Ergebnisweitergabe zwischen Shopservern ergänzt, ohne IP-Adressen oder Zugangsdaten im Klartext in der neuen Status-Tabelle zu speichern.
+- Fehler-Caching nach Fehlerart differenziert: 6 Stunden für unbekannte Koordinaten, 60 Sekunden bei vorübergehenden Ausfällen; die bisherige pauschale Fehler-Cache-Einstellung entfernt.
+- Einheitliche Außenalternative bei Geolocation-Fehlern und kurze Konsolenwarnungen bei erreichten Limits und sonstigen API-Fehlern für beide CMS-Blöcke ergänzt; Meldungen auf jeweils eine pro Seite begrenzt.
+- Cookie-Texte für den deutschen ipapi.is-Endpunkt konkretisiert und den AVV von ipapi.is in den globalen Einstellungen verlinkt; bestehende Einwilligungen werden nicht zurückgesetzt.
+- Browser-Diagnose um Endpunkt, verbleibende Cache-Dauer, Sperrfrist und Informationen zu fehlgeschlagenen AJAX-Aufrufen ergänzt; API-Rohantworten werden auch im Debug-Modus nicht mehr im Cache gespeichert.
+- Nicht interpretierbare HTTP-Antworttexte aus der Browser-Diagnose entfernt und die Maskierung möglicher Zugangsdaten erweitert.
+- API-Status-, Reset- und Storefront-Routen über `SecIp2Location::configureRoutes()` registriert.
+- `extensionEntryRoute` für die Plugin-Administrationsseite registriert. Der native „Konfigurieren“-Link in der Erweiterungsliste kann in Shopware 6.6 weiterhin die Standardkonfiguration öffnen.
+- Datenbankmigration für die Sperr- und Kontingentverwaltung ergänzt; bestehende CMS-Elemente und deren gespeicherte Inhalte unverändert belassen.
+- Dauerhafte Regressionstests für die API-Integration, Sperrverwaltung, Fehler-Caching, Routenregistrierung, Statusanzeige, Debug-Ausgabe und integrierte Anleitung ergänzt; JavaScript- und PHP-Tests über `npm test` gemeinsam ausführbar gemacht.
+- README und deutschsprachige Administrationsanleitung abschließend aktualisiert, API-Status und Sperre erläutert, Hinweise zur Diagnose eines HTTP 404 trotz registrierter Route ergänzt und die integrierte HTML-Anleitung neu generiert.
+
+## [1.0.16] - 2026-12-24
+
+- Geolocation-Anbieter von ipwho.is/ipwhois.pro auf ipapi.is umgestellt, mit festem deutschem Endpunkt `de.ipapi.is`.
+- Optionales API-Schlüsselfeld ergänzt: anonyme Abfragen funktionieren ohne Konto, mit Schlüssel wird das höhere kostenlose Kontingent genutzt.
+- Vorherige Free-/Pro-Umschaltung entfernt und das globale Aktivierungsfeld anbieterneutral belassen.
+- Neue Antworten mit flachen `lat`/`lon`-Feldern (anonym) und verschachtelten `location.latitude`/`location.longitude`-Feldern (mit Schlüssel) unterstützt.
+- Bestehenden Cache von früheren Anbieterantworten getrennt; die bisherigen Cache-Zeiten unverändert belassen.
+- Einheitliche Außenalternative bei Geolocation-Fehlern (auch wenn die reguläre Außenanzeige ausgeblendet wäre) und kurze Konsolenhinweise bei API-Fehlern und Limitüberschreitungen für beide CMS-Blöcke ergänzt.
+- API-, Datenschutz- und Anwenderdokumentation auf ipapi.is umgestellt und bestehende Geolocation-Tests erweitert.
+
 ## [1.0.15] - 2026-12-22
 
 - Eigenen Override der CMS-Sidebar entfernt, der bei Kombination mit anderen Erweiterungen die Blockauswahl beeinträchtigen konnte.
